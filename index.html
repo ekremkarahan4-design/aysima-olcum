@@ -436,7 +436,7 @@ window.__home={open:open,close:close};
 <div class="app">
   <header class="top">
     <h1>PD ve Yükseklik Ölçer</h1>
-    <span class="sub">Göz bebekleri arası mesafe, monoküler PD, çerçeve yüksekliği · v72</span>
+    <span class="sub">Göz bebekleri arası mesafe, monoküler PD, çerçeve yüksekliği · v73</span>
   </header>
 
   <div id="dftBanner" hidden></div>
@@ -5626,7 +5626,7 @@ var KINDS=[
       rot:['3B döndür','Camı çevirdikçe yansıma yer değiştirir. Anti-reflex camda neredeyse görünmez kalır.']}},
  {id:'fog',t:'Buğu',a:'BUĞU ÖNLEYİCİ',b:'NORMAL',def:'wipe',
   modes:[['fogin','🥶 İçeri gir'],['wipe','☝️ Parmakla sil'],['rot','🔄 3B']],
-  tx:{fogin:['Soğuktan sıcağa','Soğuk camla sıcak ve nemli ortama girince cam buğulanır. Buğu önleyici kaplama bunu azaltır, ince bir film halinde yayar. Tamamen garanti etmez.'],
+  tx:{fogin:['Soğuktan sıcağa','Soğuk camla sıcak ve nemli ortama girince cam buğulanır. Buğu önleyici kaplama bunu azaltır, ince bir film halinde yayar; buğu çabuk dağılır, cam hızla temizlenir. Normal camda buğu uzun süre kalır. Tamamen garanti etmez.'],
       wipe:['Parmakla sil','Buğulu camı parmağınızla silebilirsiniz. Önce "İçeri gir" düğmesine basın.'],
       rot:['3B döndür','Camları sürükleyerek çevirin.']}},
  {id:'drv',t:'Driver',a:'DRIVER',b:'NORMAL',def:'rot',
@@ -5741,7 +5741,7 @@ function wipe(k,p){var f=fog[k];f.save();f.globalCompositeOperation='destination
 // ---------- step
 function step(dt){
  if(K.id==='hid')stepHid(dt);
- if(K.id==='fog'){[0,1].forEach(function(k){var f=fog[k];f.globalCompositeOperation='destination-out';f.fillStyle='rgba(0,0,0,'+Math.min(1,dt*(k===0?.9:.07))+')';f.fillRect(0,0,W,H);f.globalCompositeOperation='source-over';});}
+ if(K.id==='fog'){[0,1].forEach(function(k){var f=fog[k];f.globalCompositeOperation='destination-out';f.fillStyle='rgba(0,0,0,'+Math.min(1,dt*(k===0?2.2:.1))+')';f.fillRect(0,0,W,H);f.globalCompositeOperation='source-over';});}
  if(K.id==='trn'){var tg=uvT;[0].forEach(function(k){var tau=tg>dark[0]?2.2:6;dark[0]+=(tg-dark[0])*Math.min(1,dt/tau*1.6);});dark[1]=0;}
  if(K.id==='drv'){carT+=dt*.22;if(carT>1.15)carT=0;}
 }
@@ -5794,7 +5794,7 @@ var TX2={
 'hid.rot':{en:['Rotate in 3D','Drag the lenses to turn them. Rain, scratches and fingerprints rotate with the lens.'],ar:['تدوير ثلاثي الأبعاد','اسحب العدستين لتدويرهما. المطر والخدوش والبصمات تدور مع العدسة.']},
 'ar.light':{en:['Reflection and glare','Move the light with your finger. On the normal lens light bounces off the surface and bright spots appear in front of your eyes. On the anti-reflective lens reflections drop a lot and more light reaches the eye.'],ar:['الانعكاس والوهج','حرّك الضوء بإصبعك. في العدسة العادية ينعكس الضوء عن السطح وتظهر بقع لامعة أمام العين. أما العدسة المضادة للانعكاس فتقلل الانعكاس كثيرًا ويصل ضوء أكثر إلى العين.']},
 'ar.rot':{en:['Rotate in 3D','As you turn the lens the reflection moves. On the anti-reflective lens it stays almost invisible.'],ar:['تدوير ثلاثي الأبعاد','عند تدوير العدسة يتحرك الانعكاس. وفي العدسة المضادة للانعكاس يكاد لا يُرى.']},
-'fog.fogin':{en:['Cold to warm','Going from the cold into a warm, humid room fogs the lens. An anti-fog coating reduces this by spreading a thin film. It does not guarantee zero fogging.'],ar:['من البرد إلى الدفء','عند الدخول من البرد إلى مكان دافئ ورطب تتكوّن الضباب على العدسة. الطبقة المضادة للضباب تقلله بتوزيع طبقة رقيقة، لكنها لا تضمن منعه تمامًا.']},
+'fog.fogin':{en:['Cold to warm','Going from the cold into a warm, humid room fogs the lens. An anti-fog coating reduces this by spreading a thin film, so the lens clears quickly; the normal lens stays foggy much longer. It does not guarantee zero fogging.'],ar:['من البرد إلى الدفء','عند الدخول من البرد إلى مكان دافئ ورطب تتكوّن الضباب على العدسة. الطبقة المضادة للضباب تقلله بتوزيع طبقة رقيقة فتصفو العدسة بسرعة، بينما تبقى العدسة العادية مغبشة وقتًا أطول، لكنها لا تضمن منعه تمامًا.']},
 'fog.wipe':{en:['Wipe with a finger','You can wipe the fogged lens with your finger. First press the Go inside button.'],ar:['امسح بالإصبع','يمكنك مسح العدسة المغبشة بإصبعك. اضغط أولًا على زر الدخول.']},
 'fog.rot':{en:['Rotate in 3D','Drag the lenses to turn them.'],ar:['تدوير ثلاثي الأبعاد','اسحب العدستين لتدويرهما.']},
 'drv.car':{en:['Night driving','Oncoming headlights spread into wide halos and light streaks on the normal lens. On the driving lens glare is reduced and light points look tidier. Results vary from person to person.'],ar:['القيادة ليلًا','تنتشر أضواء السيارات القادمة على العدسة العادية بهالات واسعة وخطوط ضوئية. وفي عدسة القيادة يقلّ الوهج وتبدو النقاط الضوئية أنظف. تختلف النتيجة من شخص لآخر.']},
@@ -6047,7 +6047,7 @@ layout();
 
 <script>if('serviceWorker' in navigator){ window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); }); }</script>
 <script>(function(){
-var C={fb:'aysima-oneri-d18ef68327d75292',build:72,enforce:true,trialDays:20,pub:{"kty":"EC","x":"rKFAJSAU7GM1rNDR36q3iwrCYC2EY8MMw7KPKcOOJug","y":"4MnAbBM54tmbFMpAPdsrDgUQKud78jNfllio9DWTyXk","crv":"P-256"},vurl:'version.json'};
+var C={fb:'aysima-oneri-d18ef68327d75292',build:73,enforce:true,trialDays:20,pub:{"kty":"EC","x":"rKFAJSAU7GM1rNDR36q3iwrCYC2EY8MMw7KPKcOOJug","y":"4MnAbBM54tmbFMpAPdsrDgUQKud78jNfllio9DWTyXk","crv":"P-256"},vurl:'version.json'};
 var mem={};
 function g(k){try{return localStorage.getItem(k)}catch(e){return mem[k]||null}}
 function s(k,v){try{localStorage.setItem(k,v)}catch(e){mem[k]=v}}
