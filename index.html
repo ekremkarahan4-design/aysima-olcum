@@ -431,12 +431,12 @@ window.__home={open:open,close:close};
 #lsRoot .lsStage{margin-top:10px;border-radius:20px;overflow:hidden;background:#010207;border:1px solid #20304a}
 #lsRoot canvas{display:block;width:100%;height:auto;touch-action:none}
 #lsRoot .lsInfo{margin-top:12px;border-radius:16px;background:#111c2e;border:1px solid #20304a;padding:13px;font-size:14px;line-height:1.5}
-#lsRoot .lsInfo b{display:block;font-size:15px;margin-bottom:3px}
+#lsRoot .lsLang{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}#lsRoot .lsLang button{padding:8px 13px;font-size:13px}#lsRoot .lsInfo small{display:block;margin-top:6px;color:#f0b86e;font-size:12px}#lsRoot .lsInfo b{display:block;font-size:15px;margin-bottom:3px}
 </style>
 <div class="app">
   <header class="top">
     <h1>PD ve Yükseklik Ölçer</h1>
-    <span class="sub">Göz bebekleri arası mesafe, monoküler PD, çerçeve yüksekliği · v71</span>
+    <span class="sub">Göz bebekleri arası mesafe, monoküler PD, çerçeve yüksekliği · v72</span>
   </header>
 
   <div id="dftBanner" hidden></div>
@@ -5652,7 +5652,8 @@ var K=KINDS[0],mode='rain';
 root.innerHTML='<div class="lsT"><div class="lsC" id="lsChips"></div></div>'+
  '<div class="lsStage"><canvas id="lsCv" width="'+W+'" height="'+H+'"></canvas></div>'+
  '<div class="lsRow" id="lsModes"></div><div class="lsRow"><button id="lsRst">⟲ Sıfırla</button></div>'+
- '<div class="lsInfo"><b id="lsIt"></b><span id="lsId"></span></div>';
+ '<div class="lsLang" id="lsLang"><button data-l="tr" class="on">TR</button><button data-l="en">EN</button><button data-l="ar">عربي</button><button id="lsSay">🔊 Dinle</button><button id="lsAll">▶ Tümünü anlat</button></div>'+
+ '<div class="lsInfo"><b id="lsIt"></b><span id="lsId"></span><small id="lsNote"></small></div>';
 var cv=document.getElementById('lsCv'),x=cv.getContext('2d');
 function R(a,b){return a+Math.random()*(b-a);}
 function mk(){var c=document.createElement('canvas');c.width=W;c.height=H;return c.getContext('2d');}
@@ -5786,12 +5787,52 @@ function draw(){
 // ---------- UI
 var chipsEl=document.getElementById('lsChips'),modesEl=document.getElementById('lsModes');
 KINDS.forEach(function(kk){var b=document.createElement('button');b.textContent=kk.t;b.dataset.k=kk.id;chipsEl.appendChild(b);});
-function setInfo(){var t=K.tx[mode]||K.tx[K.modes[0][0]];document.getElementById('lsIt').textContent=t[0];document.getElementById('lsId').textContent=t[1];}
+var TX2={
+'hid.rain':{en:['How does it repel water?','On a hydrophobic lens, water forms tiny beads, barely sticks and runs off quickly. On a normal lens the drops cling to the surface and blur your view. The effect fades over time with wear and cleaning.'],ar:['كيف يطرد الماء؟','على العدسة الطاردة للماء تتحول القطرات إلى حبيبات صغيرة بالكاد تلتصق وتنزلق بسرعة. أما على العدسة العادية فتلتصق القطرات بالسطح وتشوّش الرؤية. ويقلّ هذا التأثير مع الزمن والتنظيف.']},
+'hid.scr':{en:['Scratching','Drag your finger across the lens. The normal lens picks up marks faster. A hard coating plus hydrophobic layer makes the surface slicker and tougher. No lens is scratch-proof, so never wipe it dry with a dusty cloth.'],ar:['الخدوش','مرّر إصبعك على العدسة. العدسة العادية تظهر عليها الخدوش أسرع. الطبقة الصلبة مع الطاردة للماء تجعل السطح أملس وأكثر متانة. لا توجد عدسة مضادة للخدش تمامًا، ولا تمسحها بقطعة قماش مغبرة.']},
+'hid.fp':{en:['Fingerprints','Touch the lens. On the normal lens oily fingerprints stay visible and are hard to wipe. On the hydrophobic (oil-repellent) lens there are fewer marks and they wipe off easily.'],ar:['بصمات الأصابع','المس العدسة. على العدسة العادية تبقى البصمات الدهنية واضحة ويصعب مسحها. أما العدسة الطاردة للزيوت فتظهر عليها بصمات أقل وتُمسح بسهولة.']},
+'hid.rot':{en:['Rotate in 3D','Drag the lenses to turn them. Rain, scratches and fingerprints rotate with the lens.'],ar:['تدوير ثلاثي الأبعاد','اسحب العدستين لتدويرهما. المطر والخدوش والبصمات تدور مع العدسة.']},
+'ar.light':{en:['Reflection and glare','Move the light with your finger. On the normal lens light bounces off the surface and bright spots appear in front of your eyes. On the anti-reflective lens reflections drop a lot and more light reaches the eye.'],ar:['الانعكاس والوهج','حرّك الضوء بإصبعك. في العدسة العادية ينعكس الضوء عن السطح وتظهر بقع لامعة أمام العين. أما العدسة المضادة للانعكاس فتقلل الانعكاس كثيرًا ويصل ضوء أكثر إلى العين.']},
+'ar.rot':{en:['Rotate in 3D','As you turn the lens the reflection moves. On the anti-reflective lens it stays almost invisible.'],ar:['تدوير ثلاثي الأبعاد','عند تدوير العدسة يتحرك الانعكاس. وفي العدسة المضادة للانعكاس يكاد لا يُرى.']},
+'fog.fogin':{en:['Cold to warm','Going from the cold into a warm, humid room fogs the lens. An anti-fog coating reduces this by spreading a thin film. It does not guarantee zero fogging.'],ar:['من البرد إلى الدفء','عند الدخول من البرد إلى مكان دافئ ورطب تتكوّن الضباب على العدسة. الطبقة المضادة للضباب تقلله بتوزيع طبقة رقيقة، لكنها لا تضمن منعه تمامًا.']},
+'fog.wipe':{en:['Wipe with a finger','You can wipe the fogged lens with your finger. First press the Go inside button.'],ar:['امسح بالإصبع','يمكنك مسح العدسة المغبشة بإصبعك. اضغط أولًا على زر الدخول.']},
+'fog.rot':{en:['Rotate in 3D','Drag the lenses to turn them.'],ar:['تدوير ثلاثي الأبعاد','اسحب العدستين لتدويرهما.']},
+'drv.car':{en:['Night driving','Oncoming headlights spread into wide halos and light streaks on the normal lens. On the driving lens glare is reduced and light points look tidier. Results vary from person to person.'],ar:['القيادة ليلًا','تنتشر أضواء السيارات القادمة على العدسة العادية بهالات واسعة وخطوط ضوئية. وفي عدسة القيادة يقلّ الوهج وتبدو النقاط الضوئية أنظف. تختلف النتيجة من شخص لآخر.']},
+'drv.rot':{en:['Rotate in 3D','Drag the lenses to turn them.'],ar:['تدوير ثلاثي الأبعاد','اسحب العدستين لتدويرهما.']},
+'trn.out':{en:['Darkens in the sun','A photochromic lens darkens under ultraviolet light. Here the time is sped up. On a normal lens sunlight stays uncomfortably bright.'],ar:['تغمق في الشمس','العدسة الفوتوكرومية تغمق تحت الأشعة فوق البنفسجية. سرّعنا الزمن هنا. أما العدسة العادية فيبقى ضوء الشمس مزعجًا.']},
+'trn.in':{en:['Clears indoors','Indoors the lens becomes clear again. Clearing can take a little longer than darkening. A car windshield blocks UV, so the lens darkens less inside a car.'],ar:['تصفو في الداخل','عند الدخول تعود العدسة شفافة. وقد يستغرق ذلك وقتًا أطول قليلًا من الإغماق. الزجاج الأمامي للسيارة يحجب الأشعة فوق البنفسجية، لذا تغمق العدسة قليلًا داخل السيارة.']},
+'trn.rot':{en:['Rotate in 3D','Drag the lenses to turn them.'],ar:['تدوير ثلاثي الأبعاد','اسحب العدستين لتدويرهما.']},
+'blu.rot':{en:['Screen light','Screens also emit light in the violet-blue range. A blue-filter lens blocks part of it, so the image can look slightly warmer. It does not cure eye strain; breaks and the right prescription matter.'],ar:['ضوء الشاشة','تصدر الشاشات ضوءًا في المنطقة البنفسجية الزرقاء أيضًا. العدسة ذات فلتر الأزرق تحجب جزءًا منه فتبدو الصورة أدفأ قليلًا. لا تعالج إجهاد العين نهائيًا؛ فالاستراحة والقياس الصحيح مهمان.']},
+'blu.bl0':{en:['Low brightness','At low brightness the difference is small.'],ar:['سطوع منخفض','عند السطوع المنخفض يكون الفرق صغيرًا.']},
+'blu.bl1':{en:['Medium brightness','Medium brightness.'],ar:['سطوع متوسط','سطوع متوسط.']},
+'blu.bl2':{en:['High brightness','On a bright screen blue light is stronger. The filter lens shows a slightly warm tone and a violet-blue reflection.'],ar:['سطوع عالٍ','على الشاشة الساطعة يكون الضوء الأزرق أقوى. تظهر في عدسة الفلتر درجة دافئة قليلًا وانعكاس بنفسجي أزرق.']},
+'prg.rot':{en:['Corridor width','Far zone at the top, intermediate in the middle, near zone at the bottom. A wide corridor has a larger clear area and less blur at the sides. Adaptation time varies by person. This is a sample simulation; real designs depend on the lens model.'],ar:['عرض الممر','المنطقة البعيدة في الأعلى والمتوسطة في الوسط والقريبة في الأسفل. الممر الواسع يمنح مساحة واضحة أكبر وتشوشًا أقل على الجانبين. تختلف مدة التعوّد من شخص لآخر. هذه محاكاة نموذجية والتصميم الحقيقي يتبع طراز العدسة.']},
+'prg.map':{en:['Side blur','Colored areas show the blur at the sides. In a narrow corridor the sides are steeper and blurrier, so you need to turn your head to look.'],ar:['التشوش الجانبي','تُظهر المناطق الملونة التشوش على الجانبين. في الممر الضيق يكون الجانبان أشد تشوشًا لذا تحتاج إلى تدوير رأسك للنظر.']}
+};
+var VL='tr',VSP=false,vq=0;
+function vFind(l){try{var p={tr:/^tr/i,en:/^en/i,ar:/^ar/i}[l],v=speechSynthesis.getVoices().filter(function(x){return p.test(x.lang);});if(!v.length)return null;var b=v[0],bs=-9;v.forEach(function(x){var s=(x.localService?20:0)+(/premium|enhanced|natural|siri/i.test(x.name)?4:0);if(s>bs){bs=s;b=x;}});return b;}catch(e){return null;}}
+function vChunks(t){var r=t.replace(/\s+/g,' ').trim().split(/(?<=[.!?؟…:;])\s+/),o=[];r.forEach(function(p){if(p)o.push(p);});return o;}
+function vStop(){vq++;VSP=false;try{speechSynthesis.cancel();}catch(e){}vBtn();}
+function vBtn(){var b=document.getElementById('lsSay');if(b)b.textContent=VSP?'⏹ Durdur':'🔊 Dinle';}
+function vNote(s){var n=document.getElementById('lsNote');if(n)n.textContent=s||'';}
+function vSpeak(texts){vStop();if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){vNote('Bu cihaz sesli anlatımı desteklemiyor.');return;}
+ var v=vFind(VL);var code={tr:'tr-TR',en:'en-US',ar:'ar-SA'}[VL];
+ if(!v){vNote(VL==='ar'?'Bu cihazda Arapça ses yüklü değil. Ayarlar > Erişilebilirlik > Konuşma İçeriği > Sesler bölümünden Arapça ses indirin.':VL==='en'?'Bu cihazda İngilizce ses yok.':'Bu cihazda Türkçe ses yok.');}else vNote('');
+ var parts=[];texts.forEach(function(t){vChunks(t).forEach(function(c){parts.push(c);});});var my=++vq,i=0;VSP=true;vBtn();
+ function nx(){if(my!==vq)return;if(i>=parts.length){VSP=false;vBtn();return;}var u=new SpeechSynthesisUtterance(parts[i++]);u.lang=v?v.lang:code;if(v)u.voice=v;u.rate=VL==='ar'?.9:.95;u.onend=nx;u.onerror=function(){if(my===vq){VSP=false;vBtn();}};try{speechSynthesis.speak(u);}catch(e){}}
+ nx();}
+function curTx(k,m){var key=k.id+'.'+m;var base=(K.tx[m]||K.tx[K.modes[0][0]]);if(VL==='tr'||!TX2[key])return base;return TX2[key][VL]||base;}
+
+function setInfo(){var t=curTx(K,mode);var e=document.getElementById('lsIt'),d=document.getElementById('lsId');e.textContent=t[0];d.textContent=t[1];var r=VL==='ar';e.dir=d.dir=r?'rtl':'ltr';e.style.textAlign=d.style.textAlign=r?'right':'left';if(VSP)vStop();vNote('');}
+function doSay(all){if(VSP){vStop();return;}if(all){var a=[];K.modes.forEach(function(m){if(m[0]!=='rot'||K.modes.length===1){var t=curTx(K,m[0]);a.push(t[0]+'. '+t[1]);}});vSpeak(a);}else{var t=curTx(K,mode);vSpeak([t[0]+'. '+t[1]]);}}
 function buildModes(){modesEl.innerHTML='';K.modes.forEach(function(m){var b=document.createElement('button');b.textContent=m[1];b.dataset.m=m[0];modesEl.appendChild(b);});mark();}
 function mark(){[].forEach.call(modesEl.querySelectorAll('button'),function(b){b.classList.toggle('on',b.dataset.m===mode);});[].forEach.call(chipsEl.querySelectorAll('button'),function(b){b.classList.toggle('on',b.dataset.k===K.id);});}
 function reset(){drops.length=0;[wet,sc,fp,fog].forEach(function(a){a.forEach(function(c){c.clearRect(0,0,W,H);});});ty=tp=0;carT=0;dark=[0,0];if(K.id==='fog'){fogAdd(0,.5);fogAdd(1,1.2);}}
 function pick(id){K=KINDS.filter(function(k){return k.id===id;})[0];mode=K.def;reset();buildModes();setInfo();if(id==='trn'){uvT=1;}if(id==='blu'){blL=1;}if(id==='fog'){fogT=0;}}
 chipsEl.addEventListener('click',function(e){var b=e.target.closest('button');if(b)pick(b.dataset.k);});
+document.getElementById('lsLang').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;if(b.dataset.l){VL=b.dataset.l;[].forEach.call(this.querySelectorAll('[data-l]'),function(x){x.classList.toggle('on',x===b);});setInfo();doSay(false);}else if(b.id==='lsSay')doSay(false);else if(b.id==='lsAll')doSay(true);});
+modesEl.addEventListener('click',function(){setTimeout(setInfo,0);});
+try{speechSynthesis.getVoices();}catch(e){}
 modesEl.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var m=b.dataset.m;
  if(m==='fogin'){fogAdd(0,.5);fogAdd(1,1.2);mode='fogin';}
  else if(m==='car'){carT=0;mode='car';}
@@ -6006,7 +6047,7 @@ layout();
 
 <script>if('serviceWorker' in navigator){ window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); }); }</script>
 <script>(function(){
-var C={fb:'aysima-oneri-d18ef68327d75292',build:71,enforce:true,trialDays:20,pub:{"kty":"EC","x":"rKFAJSAU7GM1rNDR36q3iwrCYC2EY8MMw7KPKcOOJug","y":"4MnAbBM54tmbFMpAPdsrDgUQKud78jNfllio9DWTyXk","crv":"P-256"},vurl:'version.json'};
+var C={fb:'aysima-oneri-d18ef68327d75292',build:72,enforce:true,trialDays:20,pub:{"kty":"EC","x":"rKFAJSAU7GM1rNDR36q3iwrCYC2EY8MMw7KPKcOOJug","y":"4MnAbBM54tmbFMpAPdsrDgUQKud78jNfllio9DWTyXk","crv":"P-256"},vurl:'version.json'};
 var mem={};
 function g(k){try{return localStorage.getItem(k)}catch(e){return mem[k]||null}}
 function s(k,v){try{localStorage.setItem(k,v)}catch(e){mem[k]=v}}
