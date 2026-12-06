@@ -348,7 +348,7 @@ select{font:500 15px var(--font);min-height:44px;padding:0 8px;border:1px solid 
 <div class="app">
   <header class="top">
     <h1>PD ve Yükseklik Ölçer</h1>
-    <span class="sub">Göz bebekleri arası mesafe, monoküler PD, çerçeve yüksekliği · v67</span>
+    <span class="sub">Göz bebekleri arası mesafe, monoküler PD, çerçeve yüksekliği · v68</span>
   </header>
 
   <div id="dftBanner" hidden></div>
@@ -748,14 +748,14 @@ select{font:500 15px var(--font);min-height:44px;padding:0 8px;border:1px solid 
 </div>
 <div id="viewCam" hidden>
   <div class="seg wrapseg" id="camTabs" role="group" aria-label="Cam rehberi bölümleri" style="margin-bottom:12px">
-    <button data-p="anl" aria-pressed="false">🎬 Anlatım</button>
+    <button data-p="anl" aria-pressed="false">Anlatım</button>
     <button data-p="kal" aria-pressed="true">Kalınlık</button>
     <button data-p="kap" aria-pressed="false">Kaplama</button>
     <button data-p="pro" aria-pressed="false">Progresif</button>
     <button data-p="bak" aria-pressed="false">Bakış</button>
-    <button data-p="gor" aria-pressed="false">Görüş alanı</button>
-    <button data-p="lis" aria-pressed="false">Listem</button>
-    <button data-p="miy" aria-pressed="false">🔊 Miyopi</button>
+    <button data-p="gor" aria-pressed="false">Görüş</button>
+    <button data-p="lis" aria-pressed="false" hidden>Listem</button>
+    <button data-p="miy" aria-pressed="false">Çocuk gözü</button>
   </div>
 
   <!-- ANLATIM -->
@@ -1149,7 +1149,7 @@ function corrF(){
 function compute(){
   var mm=mmPerPx(); if(!mm || !isFinite(mm)) return null;
   var A=S.box.a, B=S.box.b, pa=S.pup.a, pb=S.pup.b, n=S.noseX, r={mm:mm};
-  r.pd=Math.abs(pb.x-pa.x)*mm;
+  r.pd=Math.hypot(pb.x-pa.x,pb.y-pa.y)*mm;
   r.a={ mono:Math.abs(pa.x-n)*mm, h:(A.y2-pa.y)*mm, w:(A.x2-A.x1)*mm, bb:(A.y2-A.y1)*mm, dec:(pa.x-(A.x1+A.x2)/2)*mm };
   r.b={ mono:Math.abs(pb.x-n)*mm, h:(B.y2-pb.y)*mm, w:(B.x2-B.x1)*mm, bb:(B.y2-B.y1)*mm, dec:((B.x1+B.x2)/2-pb.x)*mm };
   r.dbl=(B.x1-A.x2)*mm;
@@ -1469,7 +1469,7 @@ function hideLoupe(){ lp.hidden=true; }
 
 /* ---------- pointer ---------- */
 var drag=null;
-function cpt(e){ var r=cv.getBoundingClientRect(); return {x:e.clientX-r.left, y:e.clientY-r.top}; }
+function cpt(e){ var r=cv.getBoundingClientRect(); return {x:(e.clientX-r.left)*cvBox.w/(r.width||cvBox.w), y:(e.clientY-r.top)*cvBox.h/(r.height||cvBox.h)}; }
 cv.addEventListener('pointerdown',function(e){
   if(!S.base || drag) return;
   if(window.__outDown && window.__outDown(e)) return;
@@ -4381,7 +4381,7 @@ function pill(c,x,y,txt,col,al){ c.save(); c.font='700 12px system-ui,sans-serif
 var NAR={tok:0,on:false};
 function trVoice(){
   try{ var v=speechSynthesis.getVoices().filter(function(x){ return /^tr/i.test(x.lang); }); if(!v.length) return null;
-    var best=v[0], bs=-1; v.forEach(function(x){ var sc=(/premium|enhanced|gelişmiş|natural/i.test(x.name)?4:0)+(/yelda|google|cem|filiz/i.test(x.name)?1:0)+(x.localService?1:0); if(sc>bs){ bs=sc; best=x; } }); return best; }catch(e){} return null; }
+    var best=v[0], bs=-1; v.forEach(function(x){ var sc=(/premium|enhanced|gelişmiş|natural/i.test(x.name)?4:0)+(/yelda|google|cem|filiz/i.test(x.name)?1:0)+(x.localService?20:0)-(x.localService===false?10:0); if(sc>bs){ bs=sc; best=x; } }); return best; }catch(e){} return null; }
 try{ if(window.speechSynthesis){ speechSynthesis.getVoices(); speechSynthesis.addEventListener&&speechSynthesis.addEventListener('voiceschanged',function(){}); } }catch(e){}
 function chunkText(t){
   var raw=t.replace(/\s+/g,' ').trim().split(/(?<=[.!?…:;])\s+/), out=[], cur='';
@@ -4636,13 +4636,13 @@ function hyDraw(c){
   if(HY.hl===1) pill(c,W*.25,34,'su yayılır, film bırakır','#fff'); if(HY.hl===2) pill(c,W*.75,34,'boncuklanır, akar','#fff');
 }
 var HYLINES=[
- {s:'Hayal edin: güneşli bir lunaparktasınız, etrafınızda gülüşen insanlar var. Birden yağmur bastırıyor ama gözlüğünüzde tek bir damla bile kalmıyor! Bu mümkün, hidrofobik kaplama sayesinde. Aynı cama iki farklı yüzey yaptık. Solda kaplamasız cam, sağda hidrofobik kaplamalı cam.',ph:'intro'},
+ {s:'Hidrofobik kaplama, camın dış yüzeyine uygulanan ince bir su ve yağ itici katmandır. Aynı camın solunda kaplama yok, sağında var.',ph:'intro'},
  {s:'Yağmur başlıyor.',ph:'rain'},
- {s:'Soldaki kaplamasız camda damlalar yayılıyor, birbirine karışıyor ve görüntüyü bulanıklaştıran ince bir su perdesi oluşturuyor.',ph:'left'},
- {s:'Sağdaki hidrofobik camda ise işte sihir burada! Su minik, yuvarlak boncuklara dönüşüyor ve cam üzerinde neredeyse hiç tutunmuyor.',ph:'right'},
- {s:'Camı hafifçe eğelim. Sağdaki damlalar kayıp gidiyor ve geride tek bir iz bile kalmıyor. Soldaki su ise yerinde duruyor.',ph:'tilt'},
- {s:'Sonuç: yağmurda, sisli ve nemli havada görüş çok daha berrak. Üstelik parmak izi ve yağ da camı tutmuyor, tek bir silişte pırıl pırıl oluyor.',ph:'end'},
- {s:'Temizliği de çok kolay. Mikrofiber bez ve cam temizleme spreyi yeterli. Böylece kaplamanız uzun süre ilk günkü gibi kalır.',ph:'end'}
+ {s:'Kaplamasız camda damlalar yayılır ve görüşü bulandıran ince bir su filmi oluşur.',ph:'left'},
+ {s:'Hidrofobik camda su küçük damlalara dönüşür ve yüzeye az tutunur.',ph:'right'},
+ {s:'Camı eğince sağdaki damlalar kayıp gidiyor, soldaki su yerinde kalıyor.',ph:'tilt'},
+ {s:'Sonuç: cam daha az leke tutar ve daha kolay temizlenir. Etki, kullanım ve bakıma göre zamanla azalır.',ph:'end'},
+ {s:'Temizlik için mikrofiber bez ve cam temizleme spreyi yeterlidir.',ph:'end'}
 ];
 var HYTILT={on:false,t0:0};
 function hyPhase(L){
@@ -4743,11 +4743,11 @@ function drDraw(c){
   pill(c,Math.min(sx/2,W*.25),H-14,'parlama ve hale','#ffd0a0'); pill(c,Math.max((sx+W)/2,W*.75),H-14,'net ve rahat görüş','#a8f0c8');
 }
 var DRLINES=[
- {s:'Gün batımında yola çıkmak çok güzel. Ama alçalan güneş, karşıdan gelen farlar ve parlayan yol gözü zorlayabilir. Işıkların etrafında halkalar ve ışınlar oluşur. Soldaki sıradan camla yol böyle görünüyor.',sp:.97,wet:false},
- {s:'Şimdi sürüş kaplamalı camı devreye alıyoruz. Ayırıcıyı sola çekiyorum.',sp:.97,wet:false},
- {s:'Fark hemen göze çarpıyor! Güneşin etrafındaki parlama toplandı, farlar net birer ışık noktası oldu. Öndeki araçlar, yol çizgileri, her şey çok daha net ve keskin.',sp:.03,wet:false},
- {s:'Islak yolda da aynı rahatlık var. Yoldan yukarı vuran ışık yansımaları azalıyor, görüş daha ferah. Akşam trafiği, yağmurlu geceler, uzun yollar. Sürüş artık çok daha keyifli.',sp:.5,wet:true},
- {s:'Her gün yola çıkan, akşam ya da gece araç kullanan herkes için müthiş bir konfor. Size en uygun sürüş camını birlikte seçelim.',sp:.03,wet:true}
+ {s:'Akşam ve gece sürüşünde farlar ve ıslak yol parlama yapabilir. Işıkların çevresinde hale oluşabilir. Soldaki camda bunu görüyorsunuz.',sp:.97,wet:false},
+ {s:'Şimdi sürüş için tasarlanmış kaplamalı camı karşılaştırıyoruz.',sp:.97,wet:false},
+ {s:'Bu tür camlar parlamayı ve ışık yansımalarını azaltmayı hedefler. Işık noktaları daha derli toplu görünür.',sp:.03,wet:false},
+ {s:'Islak yolda da yansımalar azalır. Etki kişiden kişiye ve cam modeline göre değişir.',sp:.5,wet:true},
+ {s:'Akşam ya da gece sık araç kullanıyorsanız bu seçeneği değerlendirebiliriz. Uygun camı birlikte seçelim.',sp:.03,wet:true}
 ];
 
 /* ================= 3) TRANSITIONS (fotokromik) ================= */
@@ -4785,12 +4785,12 @@ function trDraw(c){
   pill(c,W/2,H-18,'koyuluk: %'+Math.round(TR.cur*100)+(TR.scen==='out'&&TR.temp===1?'  (sıcakta daha az)':TR.scen==='out'&&TR.temp===-1?'  (soğukta daha çok)':''),'#fff');
 }
 var TRLINES=[
- {s:'Tek gözlük, hem içeride hem dışarıda! Transitions gibi renk değiştiren camlar, güneşten gelen ışığa tepki verir. İçeride tamamen berrak, tıpkı normal bir gözlük gibi.',scen:'in',tgt:0,split:true},
- {s:'Dışarı çıkıyorsunuz ve cam kendiliğinden koyulaşıyor, güneş gözlüğüne dönüşüyor! Gerçekte bu birkaç on saniye sürer, burada hızlandırdık. Soldaki cam karşılaştırma için şeffaf bırakıldı.',scen:'out',tgt:1,split:true},
- {s:'İçeri girince birkaç dakika içinde cam yeniden berraklaşıyor. Gözlük değiştirmek yok, aramak yok.',scen:'in',tgt:0,split:true},
- {s:'Hava durumuna da uyum sağlar. Sıcak günlerde biraz daha açık, soğuk ve kış günlerinde daha koyu bir ton verir.',scen:'out',tgt:1,temp:1,split:false},
- {s:'Araç kullanıyorsanız güzel bir haber var: araç içinde de koyulaşan özel seriler bulunuyor. Araç ön camı mor ötesi ışınları tuttuğu için standart seri arabada az koyulaşır. Sürücüler için özel seriyi öneriyoruz.',scen:'car',tgt:.12,temp:0,split:false},
- {s:'Üstelik renk seçenekleri çok geniş. Gri, kahve ve yeşil klasik tonlar, safir, ametist, zümrüt, yakut ve kehribar ise tarzınızı yansıtan şık seçenekler. Hepsini üzerinde deneyip size en çok yakışanı seçelim. Güncel renk listesi marka ve seriye göre değişir.',scen:'out',tgt:1,split:true}
+ {s:'Fotokromik camlar ışığa göre renk değiştirir. İçeride neredeyse şeffaftır.',scen:'in',tgt:0,split:true},
+ {s:'Dışarıda güneşin mor ötesi ışınları camı koyulaştırır. Burada süreyi hızlandırdık. Gerçekte koyulaşma kısa sürede olur.',scen:'out',tgt:1,split:true},
+ {s:'İçeri girince cam yeniden açılır. Açılması koyulaşmasından biraz daha uzun sürebilir.',scen:'in',tgt:0,split:true},
+ {s:'Sıcakta cam biraz daha açık, soğukta daha koyu kalabilir.',scen:'out',tgt:1,temp:1,split:false},
+ {s:'Araç ön camı mor ötesi ışığın çoğunu tuttuğu için standart fotokromik cam araçta az koyulaşır. Sürücüler için özel seriler vardır.',scen:'car',tgt:.12,temp:0,split:false},
+ {s:'Renk seçenekleri marka ve seriye göre değişir. Güncel renkleri birlikte inceleyelim.',scen:'out',tgt:1,split:true}
 ];
 
 /* ================= 4) ANTI-REFLEX (gözlük takmış yüz) ================= */
@@ -4872,11 +4872,11 @@ function arDraw(c){
   if(showR&&xr>50&&xr<W-50) pill(c,showL?xr+22:xr,H-16,'~%99 ışık geçer','#fff');
 }
 var ARLINES=[
- {s:'Bu gözlükteki iki camı yakından inceleyelim. Aynı gözlük, aynı çerçeve, ama bir fark var: sol gözde kaplamasız cam, sağ gözde anti-reflex kaplamalı cam.',hl:'both'},
- {s:'Soldaki camda ışık yüzeyden yansıyor. Pencere, lamba, ortamdaki her şey camın üzerinde parlıyor. Karşınızdaki kişi gözünüzü değil, bu parlamayı görüyor. Fotoğraflarda da gözlüğün üstünde beyaz lekeler oluşuyor.',hl:'l'},
- {s:'Sağdaki anti-reflex camda ise yansımalar neredeyse kayboluyor. Gözler berrak, net ve doğal görünüyor. Işığın yaklaşık yüzde doksan dokuzu göze ulaştığı için görüntü de daha parlak ve canlı.',hl:'r'},
- {s:'Fotoğraf çektirirken, görüntülü görüşmede, iş yerinde ya da akşam araba kullanırken farkı hemen anlarsınız. Gözlüğünüz sanki yokmuş gibi görünür, bakışlarınız ön plana çıkar.',hl:'both'},
- {s:'Kaplamanın ince yeşilimsi ya da morumsu bir yansıması olması normaldir ve kaliteli kaplamanın işaretidir. Su ve yağ iticilikle birlikte aldığınızda cam hep pırıl pırıl kalır.',hl:'both'}
+ {s:'Aynı gözlükte solda kaplamasız, sağda anti-reflex kaplamalı cam var.',hl:'both'},
+ {s:'Kaplamasız camda ışığın bir kısmı yüzeyden yansır. Karşınızdaki kişi gözünüz yerine bu yansımayı görür.',hl:'l'},
+ {s:'Anti-reflex cam yansımayı belirgin biçimde azaltır, daha fazla ışık göze ulaşır. Gözleriniz daha net görünür.',hl:'r'},
+ {s:'Fotoğrafta, görüntülü görüşmede ve gece sürüşünde fark daha rahat fark edilir.',hl:'both'},
+ {s:'Kaplamanın hafif yeşil ya da mor yansıması normaldir. Su ve yağ itici özelliği olan modeller temizliği kolaylaştırır.',hl:'both'}
 ];
 
 /* ================= 5) KALINLIK / İNDEKS ================= */
@@ -5203,13 +5203,13 @@ function idStep(dt){
 }
 function idv(F,n){ return f1(idMM(F,n)); }
 var IDLINES=[
- {s:'Merhaba, Aysima Optik\'e hoş geldiniz. Şimdi cam indeksinden ve cam kenar kalınlıklarından bahsedeceğim. İndeks, camın yapıldığı malzemenin ışığı ne kadar güçlü kırdığını gösteren sayıdır. Sayı yükseldikçe aynı numara için cam daha ince olur. Farkı rahat görmeniz için kalınlık ekranda büyütülmüştür, ama yazan milimetre değerleri gerçektir.',F:-6,af:0,k1:'Cam indeksi ve|kenar kalınlığı',k2:'',v:'q'},
- {s:'Önce standart camla başlıyoruz, indeksi bir virgül elli. Numara eksi altı. Yandan bakın: cam ortada ince, kenara doğru kalınlaşıyor. Gözlükte kalın görünen beyaz bant camın kenarıdır. Standart camda kenar kalındır, en kalın yeri yaklaşık '+idv(-6,1.5)+' milimetre.',F:-6,af:0,k1:'Standart cam',k2:'Kenar kalın|durur',v:'l'},
- {s:'Şimdi aynı numarayı bir virgül altmış yedi indeksle yapıyoruz. Sağ gözde standart cam, sol gözde yeni cam var. İki beyaz kenarı karşılaştırın: sol camın kenarı belirgin biçimde daha ince. Kalınlık '+idv(-6,1.67)+' milimetreye iniyor. Gözlük hem daha ince hem daha hafif.',F:-6,af:3,k1:'İndeks yükselince',k2:'kenar|incelir',v:'q'},
- {s:'En yüksek indeks bir virgül yetmiş dört. Yandan bakın, kenar neredeyse kayboldu: yalnızca '+idv(-6,1.74)+' milimetre. Yüksek numarada gerçek fark burada ortaya çıkıyor ve çerçeve seçiminde size daha geniş özgürlük veriyor.',F:-6,af:4,k1:'En ince seçenek',k2:'1.74 indeks',v:'l'},
- {s:'Numara büyüdükçe fark da büyür. Eksi dokuz numarada standart camın kenarı '+idv(-9,1.5)+' milimetreye çıkıyor. Aynı numara yüksek indeksle '+idv(-9,1.74)+' milimetre. Sağ ve sol camı karşılaştırın.',F:-9,af:4,k1:'Numara yükseldikçe',k2:'fark|büyür',v:'q'},
- {s:'Artı numarada durum tersine döner. Kalınlık kenarda değil, camın ortasında toplanır. Artı beş numarada standart camın merkezi '+idv(5,1.5)+' milimetre. Yüksek indeksle '+idv(5,1.67)+' milimetre olur ve gözlük burnunuzda daha hafif durur.',F:5,af:3,k1:'Artı numarada',k2:'merkez|incelir',v:'l'},
- {s:'Düşük numaralarda standart cam çoğu zaman yeterlidir. Her camı numaranıza ve çerçevenize göre birlikte seçiyoruz. Gerçek kalınlık çerçeveye ve göz bebeği merkezine göre değişir, size özel hesaplıyoruz.',F:-2,af:3,k1:'Numaranıza göre',k2:'doğru cam',v:'f'},
+ {s:'Merhaba, Aysima Optik\'e hoş geldiniz. Şimdi cam indeksinden ve cam kenar kalınlıklarından bahsedeceğim. İndeks, cam malzemesinin ışığı ne kadar güçlü kırdığını gösteren sayıdır. İndeks yükseldikçe aynı numara daha ince camla yapılabilir. Ekrandaki kalınlık büyütülmüştür, yazan milimetre değerleri gerçektir.',F:-6,af:0,k1:'Cam indeksi ve|kenar kalınlığı',k2:'',v:'q'},
+ {s:'Önce standart cam, indeks bir virgül elli, numara eksi altı. Cam ortada incedir, kenara doğru kalınlaşır. Kenar yaklaşık '+idv(-6,1.5)+' milimetre.',F:-6,af:0,k1:'Standart cam',k2:'Kenar kalın|durur',v:'l'},
+ {s:'Aynı numarayı bir virgül altmış yedi indeksle yapınca kenar '+idv(-6,1.67)+' milimetre olur. Sağda standart, solda yüksek indeks var. Gözlük hem daha ince hem daha hafif olur.',F:-6,af:3,k1:'İndeks yükselince',k2:'kenar|incelir',v:'q'},
+ {s:'En yüksek indeks bir virgül yetmiş dört. Kenar '+idv(-6,1.74)+' milimetre olur. Çerçeve seçiminde daha fazla seçenek sunar.',F:-6,af:4,k1:'En ince seçenek',k2:'1.74 indeks',v:'l'},
+ {s:'Numara büyüdükçe fark da büyür. Eksi dokuzda standart cam kenarı '+idv(-9,1.5)+' milimetre, bir virgül yetmiş dört indekste '+idv(-9,1.74)+' milimetre.',F:-9,af:4,k1:'Numara yükseldikçe',k2:'fark|büyür',v:'q'},
+ {s:'Artı numarada kalınlık camın ortasında toplanır. Artı beşte merkez '+idv(5,1.5)+' milimetre, bir virgül altmış yedi indekste '+idv(5,1.67)+' milimetre. Asferik tasarım camı daha düz ve hafif yapabilir.',F:5,af:3,k1:'Artı numarada',k2:'merkez|incelir',v:'l'},
+ {s:'Düşük numarada standart cam çoğu zaman yeterlidir. Gerçek kalınlık çerçeveye ve göz bebeği merkezine bağlıdır. Size özel hesaplayıp birlikte seçelim.',F:-2,af:3,k1:'Numaranıza göre',k2:'doğru cam',v:'f'},
  {s:'Farkı kendi gözünüzle gördünüz. İnce camı birlikte seçelim.',F:-6,af:4,k1:'Siz görün,',k2:'siz seçin',v:'q'}
 ];
 
@@ -5288,12 +5288,12 @@ function blDraw(c){
   pill(c,W/2+18,H-16,BL.on?'ferah ışık · rahat duruş':'sert mavi ışık · seyrek göz kırpma',BL.on?'#a8f0c8':'#ffd0a0');
 }
 var BLLINES=[
- {s:'Gün boyu ekran karşısındayız: bilgisayar, telefon, televizyon. Ekranlar, mor-mavi renkte bir ışık yayar. İşte mavi ışık dediğimiz şey bu.',on:false,ph:'intro'},
- {s:'Ekrana odaklandıkça göz kırpmayı unutuyoruz. Göz seyrek kırpınca yüzey kurur, yanma ve batma hissi başlar, gözler kızarır. Çoğumuzun tanıdığı bir durum. Duruş da yavaş yavaş öne doğru kayar.',on:false,ph:'dry'},
- {s:'Şimdi mavi ışık filtreli gözlüğü takıyoruz. Ekranın sert mavi parlaklığı yumuşuyor, görüntü daha sıcak ve ferah bir hâle geliyor.',on:true,ph:'put'},
- {s:'Kişi geriye yaslanıyor, ekrana doğru mesafede oturuyor. Çalışma çok daha konforlu.',on:true,ph:'relax'},
- {s:'Ve işin sırrı: her yirmi dakikada bir, yirmi saniye uzağa bakmak. Gözünüzü dinlendirir. Filtreli gözlük, doğru mesafe ve küçük molalar birlikte tam bir konfor sağlar.',on:true,ph:'break'},
- {s:'Ekran başında çalışanlar, öğrenciler, oyun oynayanlar ve telefonla çok vakit geçirenler için modern bir tercih. Size en uygun filtreli camı birlikte seçelim.',on:true,ph:'end'}
+ {s:'Ekranlar, mor-mavi bölgeden de ışık yayar. Buna genel olarak mavi ışık denir.',on:false,ph:'intro'},
+ {s:'Ekrana bakarken göz kırpma azalır. Bu yüzden gözde kuruluk ve yorgunluk hissi olabilir.',on:false,ph:'dry'},
+ {s:'Mavi ışık filtreli cam, bu ışığın bir kısmını süzer. Görüntü biraz daha sıcak tonda görünebilir.',on:true,ph:'put'},
+ {s:'Ekranın mesafesi, oturuş ve ortam ışığı konforu etkiler. Filtre bunların yerini tutmaz.',on:true,ph:'relax'},
+ {s:'Her 20 dakikada 20 saniye uzağa bakmak ve bilinçli göz kırpmak iyi bir alışkanlıktır. Filtre gözün yorgunluğunu kesin olarak gidermez.',on:true,ph:'break'},
+ {s:'Ekran başında çok zaman geçiriyorsanız seçenek olarak sunuyoruz. Numaranızın doğru olması en önemli noktadır.',on:true,ph:'end'}
 ];
 
 /* ================= 7) PROGRESİF (gerçek gözlük, baş hareketi) ================= */
@@ -5371,15 +5371,15 @@ function prgDraw(c){
   rr(c,148,H-25,64,24,12); c.fillStyle='rgba(8,12,20,.85)'; c.fill(); c.fillStyle='#9fb0c4'; c.font='700 9px system-ui'; c.textAlign='center'; c.textBaseline='middle'; c.fillText('◀',160,H-12.5); c.fillText('▶',200,H-12.5); c.fillStyle='#fff'; c.beginPath(); c.arc(180+PG.hx*14,H-13,4,0,TAU); c.fill();
 }
 var PRLINES=[
- {s:'Şimdi gözlüğü takan kişinin gözünden bakıyoruz. Tek bir gözlük, ama iki cam farklı. Solda standart bir progresif, dar koridorlu. Sağda markalı bir progresif, geniş koridorlu.',g:'sign',h:0,out:true},
- {s:'Uzağa bakınca, geniş koridorlu camda sokağın tamamı net. Standart camda ise uzak bölge de daha dar, kenarlar yumuşuyor. Ortadaki '+window.__SHOP+' tabelasını ikisinde de okuyoruz.',g:'sign',h:0},
- {s:'Bilgisayar ekranına bakarken göz, camın ortasındaki koridordan geçer. Dar koridorda net alan sınırlı, ekranın kenarları yumuşar. Geniş koridorda ise ekranın tamamı daha rahat net.',g:'mon',h:0},
- {s:'Okuma alanına inince fark daha da belirgin. Geniş koridorlu camda satırların başı da sonu da net. Dar koridorda ise satır uçları bulanıklaşıyor.',g:'book',h:0},
- {s:'Şimdi yan tarafa, telefona sadece gözümüzle bakıyoruz. Dar koridorlu camda telefon bulanık. Geniş koridorlu camda ise çok daha kolay görünüyor.',g:'phone',h:0},
- {s:'Başımızı yavaşça sola çeviriyoruz. Telefon camın ortasına geliyor. Geniş koridorlu camda çok az çevirmek yetiyor. Dar koridorlu camda başı daha fazla çevirmek gerekiyor.',g:'phone',h:-.75},
- {s:'Şimdi sağdaki fincana bakalım. Başımızı sağa çeviriyoruz. Yine geniş koridor, daha az hareketle net görüş veriyor.',g:'cup',h:.75},
- {s:'Markalı progresiflerde koridor daha geniş, geçişler daha yumuşak ve yan bulanıklık alanları daha az. Bu, alışmayı kolaylaştırır ve her bakışı daha doğal hissettirir.',g:'mon',h:0,out:true},
- {s:'Bilgisayar başında çalışanlar, çok okuyanlar ve gün boyu aktif olanlar farkı en çok hisseder. Her yüz ve her reçete farklı; size en uygun tasarımı ölçülerinizle birlikte seçelim.',g:'sign',h:0,out:false}
+ {s:'Progresif cam tek camda uzak, orta ve yakın görüşü birleştirir. Solda dar, sağda geniş koridorlu bir tasarım var.',g:'sign',h:0,out:true},
+ {s:'Uzağa bakarken iki camda da net görürüz. Geniş tasarımda net alan yana doğru daha çok genişler.',g:'sign',h:0},
+ {s:'Bilgisayar mesafesinde göz, koridorun orta bölümünü kullanır. Geniş koridor ekranı daha rahat taramayı sağlar.',g:'mon',h:0},
+ {s:'Okurken gözler cama alt bölümden bakar. Geniş tasarımda satırların daha geniş kısmı net kalır.',g:'book',h:0},
+ {s:'Yana bakınca camın kenarındaki yumuşak alanlar devreye girer. Bu, tüm progresiflerde bulunur.',g:'phone',h:0},
+ {s:'Bu yüzden başı hafifçe çevirerek bakmak gerekir. Geniş koridorda bu hareket daha azdır.',g:'phone',h:-.75},
+ {s:'Sağ tarafa bakarken de aynı durum geçerli.',g:'cup',h:.75},
+ {s:'Koridor genişliği ve geçiş yumuşaklığı tasarıma göre değişir. Alışma süresi kişiden kişiye farklıdır.',g:'mon',h:0,out:true},
+ {s:'Uygun tasarım için çerçeve yüksekliği ve göz bebeği merkezi ölçülür. Kullanım alışkanlığınıza göre birlikte seçeriz.',g:'sign',h:0,out:false}
 ];
 
 
@@ -5414,11 +5414,11 @@ function fgDraw(c){
   pill(c,W/2,34,FG.in?(st.cr>.05?'sağ cam saniyeler içinde açıldı':'iç ortamın nemi camı buğulandırıyor'):'dışarısı soğuk, camlar net','#fff');
 }
 var FGLINES=[
- {s:'Kış sabahı, soğukta durakta minibüs bekliyorsunuz. Gözlük camlarınız net.',ph:'out'},
+ {s:'Soğuk bir sabahta durakta bekliyorsunuz. Gözlüğünüz net görünüyor.',ph:'out'},
  {s:'Minibüse biniyorsunuz.',ph:'board'},
- {s:'İçerisi sıcak ve nemli. Soğuk camlar bu nemi yakalıyor ve bir anda buğulanıyor. Solda normal cam, sağda buğu önleyici kaplamalı cam.',ph:'fog'},
- {s:'Bakın, sağdaki cam saniyeler içinde açıldı ve her şey net. Soldaki normal cam ise hâlâ buğulu, insanları ve yolu göremiyorsunuz.',ph:'clear'},
- {s:'Buğu önleyici kaplama nemi damlacık yerine ince, şeffaf bir film halinde yayar. Maske takanlar, soğukta çalışanlar ve toplu taşıma kullananlar için büyük bir rahatlık.',ph:'end'}
+ {s:'İçerisi sıcak ve nemli. Soğuk cam nemi yakalar ve buğulanır. Solda normal cam, sağda buğu önleyici kaplamalı cam var.',ph:'fog'},
+ {s:'Sağdaki cam daha kısa sürede açılır. Soldaki normal cam daha uzun süre buğulu kalır.',ph:'clear'},
+ {s:'Buğu önleyici kaplama suyu damlacık yerine ince bir film halinde yayar. Buğuyu azaltır ama tamamen garanti etmez. Yumuşak bezle ve önerilen ürünle temizleyin.',ph:'end'}
 ];
 function fgPhase(L){ if(L.ph==='out') fgSet(false,false); if(L.ph==='board'||L.ph==='fog') fgSet(true,false); if(L.ph==='clear'||L.ph==='end'){ if(!FG.in) fgSet(true,false); if(FG.tc==null) FG.tc=performance.now(); } }
 
@@ -5721,7 +5721,7 @@ layout();
 
 <script>if('serviceWorker' in navigator){ window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); }); }</script>
 <script>(function(){
-var C={fb:'aysima-oneri-d18ef68327d75292',build:67,enforce:true,trialDays:20,pub:{"kty":"EC","x":"rKFAJSAU7GM1rNDR36q3iwrCYC2EY8MMw7KPKcOOJug","y":"4MnAbBM54tmbFMpAPdsrDgUQKud78jNfllio9DWTyXk","crv":"P-256"},vurl:'version.json'};
+var C={fb:'aysima-oneri-d18ef68327d75292',build:68,enforce:true,trialDays:20,pub:{"kty":"EC","x":"rKFAJSAU7GM1rNDR36q3iwrCYC2EY8MMw7KPKcOOJug","y":"4MnAbBM54tmbFMpAPdsrDgUQKud78jNfllio9DWTyXk","crv":"P-256"},vurl:'version.json'};
 var mem={};
 function g(k){try{return localStorage.getItem(k)}catch(e){return mem[k]||null}}
 function s(k,v){try{localStorage.setItem(k,v)}catch(e){mem[k]=v}}
