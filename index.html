@@ -345,10 +345,70 @@ select{font:500 15px var(--font);min-height:44px;padding:0 8px;border:1px solid 
 .lvFlt video{position:absolute;left:18.75%;top:18.75%;width:62.5%;height:62.5%;object-fit:cover}
 </style></head><body>
 
+<style>
+#wlc{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:max(24px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom));text-align:center;color:#fff;background:radial-gradient(120% 90% at 50% 0%,#2f5fd0 0%,#14306e 55%,#0a1630 100%);transition:opacity .45s,visibility .45s}
+#wlc.off{opacity:0;visibility:hidden}
+#wlc svg{width:128px;height:auto;filter:drop-shadow(0 8px 18px rgba(0,0,0,.35));animation:wlf 4s ease-in-out infinite}
+@keyframes wlf{50%{transform:translateY(-6px)}}
+#wlc .k{font-size:12px;letter-spacing:.28em;text-transform:uppercase;opacity:.75}
+#wlc h2{margin:0;font-size:30px;line-height:1.15;font-weight:700;text-wrap:balance}
+#wlc p{margin:0;max-width:300px;font-size:15px;line-height:1.5;opacity:.85}
+#wlc .bt{display:grid;gap:10px;width:100%;max-width:320px;margin-top:10px}
+#wlc button{font:inherit;font-size:16px;font-weight:600;padding:15px 18px;border-radius:14px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;cursor:pointer}
+#wlc button.p{background:#fff;color:#14306e;border-color:#fff}
+#wlc small{opacity:.55;font-size:12px;margin-top:6px}
+</style>
+<div id="wlc" role="dialog" aria-label="Hoş geldiniz">
+<svg viewBox="0 0 160 70" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"><rect x="8" y="14" width="56" height="40" rx="16" fill="rgba(255,255,255,.14)"/><rect x="96" y="14" width="56" height="40" rx="16" fill="rgba(255,255,255,.14)"/><path d="M64 30c10-8 22-8 32 0"/><path d="M8 28L2 20M152 28l6-8"/><path d="M22 26c6-5 14-6 22-4" stroke-width="2.5" opacity=".7"/><path d="M110 26c6-5 14-6 22-4" stroke-width="2.5" opacity=".7"/></svg>
+<div class="k" id="wlcShop">Aysima Optik</div>
+<h2>Hoş geldiniz</h2>
+<p>Gözlüğünüz için doğru ölçüyü alalım, camları birlikte tanıyalım.</p>
+<div class="bt"><button class="p" id="wlcM">PD ve yükseklik ölç</button><button id="wlcC">Cam rehberini keşfet</button></div>
+<small>Esenler · Birlik Mah. Atışalanı Cad.</small>
+</div>
+<script>
+/* Bağımsız (PWA) sürümde claude.ai çalışma zamanı yok: dosya kaydetmeyi tarayıcı indirmesiyle sağlar. */
+if(!(window.claude && window.claude.use)){
+  window.claude={use:function(n){
+    if(n!=='downloads') return Promise.resolve(null);
+    return Promise.resolve({save:function(o){
+      return new Promise(function(res,rej){
+        try{
+          var d=o.data, href, blob;
+          if(typeof d==='string' && /^data:/.test(d)){ href=d; }
+          else{ blob=(d instanceof Blob)?d:new Blob([d],{type:/\.csv$/i.test(o.filename)?'text/csv;charset=utf-8':'application/octet-stream'}); href=URL.createObjectURL(blob); }
+          var a=document.createElement('a'); a.href=href; a.download=o.filename; a.rel='noopener'; document.body.appendChild(a); a.click(); a.remove();
+          if(blob) setTimeout(function(){ URL.revokeObjectURL(href); },4000);
+          res();
+        }catch(e){ rej(e); }
+      });
+    }});
+  }};
+}
+</script>
+<script>
+(function(){var w=document.getElementById('wlc');function go(v){w.classList.add('off');try{sessionStorage.setItem('wlc','1');}catch(e){}if(v)try{document.querySelector('#mainTabs [data-v="'+v+'"]').click();}catch(e){}}
+try{if(sessionStorage.getItem('wlc')) w.classList.add('off');}catch(e){}
+try{var n=window.__SHOP; if(n&&n!=='Optik') document.getElementById('wlcShop').textContent=n;}catch(e){}
+document.getElementById('wlcM').onclick=function(){go('olcum')};document.getElementById('wlcC').onclick=function(){go('cam')};})();
+</script>
+<style>
+#lsRoot{background:#0a1220;border:1px solid #20304a;border-radius:22px;padding:14px;color:#eaf0f8}
+#lsRoot .lsC,#lsRoot .lsRow{display:flex;gap:8px;flex-wrap:wrap}
+#lsRoot .lsC{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch}
+#lsRoot .lsC button{flex:none}
+#lsRoot .lsRow{margin-top:10px}
+#lsRoot button{font:inherit;font-size:14px;font-weight:600;padding:10px 14px;border-radius:99px;border:1px solid #27385a;background:#111c2e;color:#eaf0f8;min-height:44px}
+#lsRoot button.on{background:#4f86ff;border-color:#4f86ff;color:#fff}
+#lsRoot .lsStage{margin-top:10px;border-radius:20px;overflow:hidden;background:#010207;border:1px solid #20304a}
+#lsRoot canvas{display:block;width:100%;height:auto;touch-action:none}
+#lsRoot .lsInfo{margin-top:12px;border-radius:16px;background:#111c2e;border:1px solid #20304a;padding:13px;font-size:14px;line-height:1.5}
+#lsRoot .lsInfo b{display:block;font-size:15px;margin-bottom:3px}
+</style>
 <div class="app">
   <header class="top">
     <h1>PD ve Yükseklik Ölçer</h1>
-    <span class="sub">Göz bebekleri arası mesafe, monoküler PD, çerçeve yüksekliği · v68</span>
+    <span class="sub">Göz bebekleri arası mesafe, monoküler PD, çerçeve yüksekliği · v69</span>
   </header>
 
   <div id="dftBanner" hidden></div>
@@ -749,9 +809,8 @@ select{font:500 15px var(--font);min-height:44px;padding:0 8px;border:1px solid 
 <div id="viewCam" hidden>
   <div class="seg wrapseg" id="camTabs" role="group" aria-label="Cam rehberi bölümleri" style="margin-bottom:12px">
     <button data-p="anl" aria-pressed="false">Anlatım</button>
-    <button data-p="kal" aria-pressed="true">Kalınlık</button>
-    <button data-p="kap" aria-pressed="false">Kaplama</button>
-    <button data-p="pro" aria-pressed="false">Progresif</button>
+    <button data-p="sim" aria-pressed="true">Simülatör</button>
+    <button data-p="kal" aria-pressed="false">Kalınlık</button>
     <button data-p="bak" aria-pressed="false">Bakış</button>
     <button data-p="gor" aria-pressed="false">Görüş</button>
     <button data-p="lis" aria-pressed="false" hidden>Listem</button>
@@ -759,6 +818,7 @@ select{font:500 15px var(--font);min-height:44px;padding:0 8px;border:1px solid 
   </div>
 
   <!-- ANLATIM -->
+  <section class="cp" data-p="sim"><div id="lsRoot"></div></section>
   <section class="cp" data-p="anl" hidden><div class="results"></div></section>
 
   <!-- KALINLIK -->
@@ -807,11 +867,7 @@ select{font:500 15px var(--font);min-height:44px;padding:0 8px;border:1px solid 
 
   <!-- KAPLAMA -->
   <section class="cp" data-p="kap" hidden>
-    <div class="results">
-      <div class="rHead"><h2>Kaplamalar</h2><span class="sub">Her kart: ne yapar, müşteriye nasıl anlatılır, dikkat</span></div>
-      <div id="kapList" class="cards"></div>
-      <div class="boxnote"><strong>Müşteriye üç cümlede:</strong> Sert kaplama camı çiziklerden korur. Yansıma önleyici daha net, rahat bir görüş ve temiz bir görünüm verir. Su ve yağ iticilik de camın tek silişte temizlenmesini sağlar. Üçü birlikte iyi bir cam paketini oluşturur.</div>
-    </div>
+    <div class="results" style="padding:0;overflow:hidden"><iframe id="kapFr" title="Kaplama simülatörü" style="width:100%;height:86vh;min-height:620px;border:0;display:block;background:#0a1220"></iframe></div>
   </section>
 
   <!-- PROGRESIF -->
@@ -1025,26 +1081,6 @@ select{font:500 15px var(--font);min-height:44px;padding:0 8px;border:1px solid 
   <div id="ovSeq" hidden></div>
   <div id="ovCount" hidden></div>
 </div>
-<script>
-/* Bağımsız (PWA) sürümde claude.ai çalışma zamanı yok: dosya kaydetmeyi tarayıcı indirmesiyle sağlar. */
-if(!(window.claude && window.claude.use)){
-  window.claude={use:function(n){
-    if(n!=='downloads') return Promise.resolve(null);
-    return Promise.resolve({save:function(o){
-      return new Promise(function(res,rej){
-        try{
-          var d=o.data, href, blob;
-          if(typeof d==='string' && /^data:/.test(d)){ href=d; }
-          else{ blob=(d instanceof Blob)?d:new Blob([d],{type:/\.csv$/i.test(o.filename)?'text/csv;charset=utf-8':'application/octet-stream'}); href=URL.createObjectURL(blob); }
-          var a=document.createElement('a'); a.href=href; a.download=o.filename; a.rel='noopener'; document.body.appendChild(a); a.click(); a.remove();
-          if(blob) setTimeout(function(){ URL.revokeObjectURL(href); },4000);
-          res();
-        }catch(e){ rej(e); }
-      });
-    }});
-  }};
-}
-</script>
 <script>
 (function(){
 'use strict';
@@ -3318,7 +3354,9 @@ function miyEnter(){ var f=$(MIYM===1?'miyFr':'miyFr2'); if(f && !f.dataset.ok){
 function miyReset(){ ['miyFr','miyFr2'].forEach(function(id){ var f=$(id); if(f&&f.dataset.ok){ f.srcdoc=''; delete f.dataset.ok; } }); }
 function miySwitch(n){ miyReset(); MIYM=n; $('miyFr').hidden=n!==1; $('miyFr2').hidden=n!==2; Array.prototype.forEach.call($('miyTabs').querySelectorAll('button'),function(b){ b.setAttribute('aria-pressed',String(b.dataset.m===String(n))); }); miyEnter(); }
 $('miyTabs').addEventListener('click',function(e){ var b=e.target.closest('button'); if(b) miySwitch(parseInt(b.dataset.m,10)); });
-function showSub(p){ if(p==='miy') miyEnter(); else { miyReset(); try{ if(window.__anlStop && p!=='anl') window.__anlStop(); if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){} }
+var KAPDOC="<!doctype html><meta charset=\"utf-8\"><title>Hidrofobik Cam Simülatörü<\/title>\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<style>\n:root{--bg:#0a1220;--fg:#eaf0f8;--card:#111c2e;--line:#20304a;--acc:#4f86ff;--mut:#9fb0cc}\n@media (prefers-color-scheme:light){:root:not([data-theme=dark]){--bg:#0a1220;--fg:#eaf0f8}}\n*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font-family:Inter,system-ui,sans-serif;padding-block:20px;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}\n.w{max-width:440px;margin:0 auto}h1{font-size:26px;margin:6px 0 4px}.sub{color:var(--mut);font-size:14px;line-height:1.45}\n.lens{position:relative;margin-top:14px;border-radius:30px;overflow:hidden;border:1px solid #27385a;box-shadow:0 12px 40px #0008}\ncanvas{display:block;width:100%;height:auto;touch-action:none}\n.row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}\nbutton{font:inherit;font-size:14px;font-weight:600;padding:11px 15px;border-radius:99px;border:1px solid #27385a;background:#111c2e;color:var(--fg)}button.on{background:var(--acc);border-color:var(--acc)}\n.info{margin-top:14px;border-radius:18px;background:var(--card);border:1px solid var(--line);padding:14px;font-size:14px;line-height:1.5}.info b{display:block;font-size:15px;margin-bottom:3px}\n.lab{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.14em;color:var(--mut);margin-top:10px}\n<\/style>\n<div class=w><h1>Hidrofobik kaplama<\/h1><div class=sub>Aynı yağmur, iki cam. Solda hidrofobik: su tutunmaz, hızla akar. Sağda normal cam: damlalar yapışıp kalır.<\/div>\n<div class=lens style=\"border-radius:26px;background:#02050c\"><canvas id=c width=900 height=640><\/canvas><\/div>\n<div class=lab><span>HİDROFOBİK<\/span><span>NORMAL<\/span><\/div>\n<div class=row id=modes><button data-m=rot>🔄 3B döndür<\/button><button data-m=rain class=on>🌧 Yağmur<\/button><button data-m=scr>✏️ Çizilme<\/button><button data-m=fp>☝️ Parmak izi<\/button><\/div>\n<div class=row><button id=b2>💧 Hafif çise<\/button><button id=b4>⤵ Camı eğ<\/button><button id=b3>⟲ Sıfırla<\/button><\/div>\n<div class=info><b id=it>Suyu nasıl tutuyor?<\/b><span id=id>Hidrofobik camda su küçük boncuklara dönüşür, çok az tutunur ve hızla kayar. Normal camda damlalar yüzeye yapışır, görüşü bozar. Etki bakıma göre zamanla azalır.<\/span><\/div><\/div>\n<script>\n(function(){\nvar cv=document.getElementById('c'),x=cv.getContext('2d'),W=cv.width,H=cv.height;\nvar LN=[{cx:300,cy:330,r:250,hy:true},{cx:600,cy:330,r:250,hy:false}];\nvar drops=[],rate=1.1,tilt=0,last=performance.now(),acc=0;\nfunction R(a,b){return a+Math.random()*(b-a)}\nvar sc=[0,1].map(function(){var c=document.createElement('canvas');c.width=W;c.height=H;return c.getContext('2d');});var fp=[0,1].map(function(){var c=document.createElement('canvas');c.width=W;c.height=H;return c.getContext('2d');});var mode='rain';\nvar wet=[0,1].map(function(){var c=document.createElement('canvas');c.width=W;c.height=H;return c.getContext('2d');});\nfunction inLens(L,px,py,m){var dx=px-L.cx,dy=py-L.cy;return dx*dx+dy*dy<(L.r-(m||0))*(L.r-(m||0));}\nfunction spawn(i,big){var L=LN[i],a=R(0,6.283),rr=Math.sqrt(Math.random())*(L.r-6);var px=L.cx+Math.cos(a)*rr,py=L.cy-Math.abs(Math.sin(a))*rr*.9-R(0,20);\n if(!inLens(L,px,py,4))return;drops.push({l:i,x:px,y:py,r:big?R(5,10):R(1.6,(i===0?4.2:5.5)),v:0,age:0});}\nfunction step(dt){\n acc+=dt*rate*30;while(acc>1){acc--;spawn(Math.random()<.5?0:1,Math.random()<.3);}\n for(var i=drops.length-1;i>=0;i--){var d=drops[i],L=LN[d.l],hy=L.hy;d.age+=dt;\n  var crit=hy?2.8:8.2;\n  if(d.r>crit){var m=Math.min(2.2,.5+(d.r-crit)/(hy?2:5));var tg=(hy?300:30)*m*(1+tilt*.8);d.v+=(tg-d.v)*Math.min(1,dt*(hy?8:1.6));}else d.v*=Math.max(0,1-dt*9);\n  var dy=d.v*dt;d.y+=dy;d.x+=Math.sin(d.age*4+d.y*.05)*dt*(hy?3:1.1)*(d.v>5?1:0);\n  if(!hy&&dy>0){var w=wet[d.l];w.strokeStyle='rgba(200,220,255,.055)';w.lineWidth=Math.max(1.4,d.r*.5);w.lineCap='round';w.beginPath();w.moveTo(d.x,d.y-dy);w.lineTo(d.x,d.y);w.stroke();}\n  if(!inLens(L,d.x,d.y,hy?0:1)){ if(d.y>L.cy)drops.splice(i,1); else if(!inLens(L,d.x,d.y,-30))drops.splice(i,1); }\n }\n for(var a=0;a<drops.length;a++){var A=drops[a];for(var b=a+1;b<drops.length;b++){var B=drops[b];if(A.l!==B.l)continue;var dx=A.x-B.x,dy2=A.y-B.y,rr=(A.r+B.r)*.9;if(dx*dx+dy2*dy2<rr*rr){var big=A.r>=B.r?A:B,sm=big===A?B:A;big.r=Math.min(LN[A.l].hy?6.5:13,Math.cbrt(A.r*A.r*A.r+B.r*B.r*B.r));big.v=Math.max(big.v,sm.v*.6);drops.splice(drops.indexOf(sm),1);if(sm===A)a--;break;}}}\n if(drops.length>380)drops.splice(0,drops.length-380);\n // hydrophobic: tiny residual beads dry out; plain keeps\n fp.forEach(function(f,k){f.globalCompositeOperation='destination-out';f.fillStyle='rgba(0,0,0,'+Math.min(1,dt*(LN[k].hy?.35:.03))+')';f.fillRect(0,0,W,H);f.globalCompositeOperation='source-over';});\n wet.forEach(function(w,k){w.globalCompositeOperation='destination-out';w.fillStyle='rgba(0,0,0,'+Math.min(1,dt*.03)+')';w.fillRect(0,0,W,H);w.globalCompositeOperation='source-over';});\n}\nfunction lensBase(L){\n var g=x.createRadialGradient(L.cx-L.r*.25,L.cy-L.r*.2,L.r*.1,L.cx,L.cy,L.r);g.addColorStop(0,'#0c1830');g.addColorStop(.7,'#070d1c');g.addColorStop(1,'#03060f');\n x.fillStyle=g;x.beginPath();x.arc(L.cx,L.cy,L.r,0,7);x.fill();}\nfunction lensGlow(L,front){\n // crescent sheen on right edge\n x.save();x.beginPath();x.arc(L.cx,L.cy,L.r,0,7);x.clip();\n var cg=x.createLinearGradient(L.cx+L.r*.35,0,L.cx+L.r,0);cg.addColorStop(0,'rgba(190,205,255,.0)');cg.addColorStop(.35,'rgba(200,215,255,.55)');cg.addColorStop(1,'rgba(235,240,255,.9)');\n x.fillStyle=cg;x.beginPath();x.arc(L.cx,L.cy,L.r,0,7);x.arc(L.cx-L.r*.16,L.cy+4,L.r*.98,0,7,true);x.fill('evenodd');\n // faint top-left reflection\n var tg=x.createLinearGradient(L.cx-L.r,L.cy-L.r,L.cx,L.cy);tg.addColorStop(0,'rgba(255,255,255,.12)');tg.addColorStop(.5,'rgba(255,255,255,0)');x.fillStyle=tg;x.fillRect(L.cx-L.r,L.cy-L.r,L.r*2,L.r*2);\n x.restore();\n x.strokeStyle='rgba(235,242,255,.85)';x.lineWidth=2.2;x.beginPath();x.arc(L.cx,L.cy,L.r,0,7);x.stroke();\n x.strokeStyle='rgba(120,150,230,.35)';x.lineWidth=6;x.beginPath();x.arc(L.cx,L.cy,L.r+3,0,7);x.stroke();\n}\nfunction drop(d){var r=d.r,hy=LN[d.l].hy;x.save();x.translate(d.x,d.y);if(hy)x.scale(1,1.05);else x.scale(1.2,1);\n // dark body with bright refracting rim\n var g=x.createRadialGradient(r*.1,r*.15,r*.1,0,0,r);g.addColorStop(0,'rgba(2,6,16,.9)');g.addColorStop(.6,'rgba(20,32,60,.75)');g.addColorStop(.88,'rgba(150,180,235,.75)');g.addColorStop(1,'rgba(245,250,255,.95)');\n x.fillStyle=g;x.beginPath();x.arc(0,0,r,0,7);x.fill();\n x.fillStyle='rgba(255,255,255,.95)';x.beginPath();x.arc(-r*.35,-r*.4,Math.max(.7,r*.2),0,7);x.fill();\n x.fillStyle='rgba(180,205,255,.55)';x.beginPath();x.ellipse(r*.2,r*.55,r*.45,r*.16,0,0,7);x.fill();\n x.restore();}\nfunction bgDraw(){var g=x.createRadialGradient(W*.45,H*.95,10,W*.45,H*.95,W*.6);g.addColorStop(0,'rgba(60,110,200,.35)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle='#010207';x.fillRect(0,0,W,H);x.fillStyle=g;x.fillRect(0,0,W,H);}\nfunction labelPill(L,t,txt,col){x.save();x.font='700 26px Inter,sans-serif';var w=x.measureText(txt).width+34;x.fillStyle='rgba(8,14,28,.82)';x.strokeStyle=col;x.lineWidth=1.5;x.beginPath();x.roundRect(L.cx-w/2,L.cy-L.r-46,w,38,19);x.fill();x.stroke();x.fillStyle=col;x.textAlign='center';x.textBaseline='middle';x.fillText(txt,L.cx,L.cy-L.r-27);x.restore();}\nfunction draw(){bgDraw();\n var order=[0,1].sort(function(a,b){return TR(b).z-TR(a).z;});\n order.forEach(function(k){var L=LN[k],t=TR(k);x.save();x.translate(t.x,t.y);x.scale(t.sx,t.sy);x.translate(-L.cx,-L.cy);\n  // rim thickness\n  var th=Math.abs(Math.sin(yaw))*26;if(th>1){for(var q=th;q>0;q-=1.5){x.fillStyle='rgba('+(150+q*3)+','+(175+q*2)+',255,.5)';x.beginPath();x.arc(L.cx+Math.sign(yaw||1)*q/Math.max(.2,Math.abs(t.sx)),L.cy,L.r,0,7);x.fill();}}\n  lensBase(L);\n  x.save();x.beginPath();x.arc(L.cx,L.cy,L.r,0,7);x.clip();x.drawImage(wet[k].canvas,0,0);\n  drops.forEach(function(d){if(d.l===k)drop(d);});x.drawImage(fp[k].canvas,0,0);x.drawImage(sc[k].canvas,0,0);x.restore();\n  lensGlow(L);labelPill(L,t,k===0?'HİDROFOBİK':'NORMAL',k===0?'#7fe3a8':'#ffd27a');\n  x.restore();});\n}\nfunction loop(n){var dt=Math.min(.05,(n-last)/1000);last=n;yaw+=(ty-yaw)*Math.min(1,dt*10);pit+=(tp-pit)*Math.min(1,dt*10);step(dt);draw();requestAnimationFrame(loop);}\nwindow.__sim={step:function(s){for(var i=0;i<s*60;i++)step(1/60);draw();}};\nfunction set(id){['b1','b2'].forEach(function(k){document.getElementById(k).classList.toggle('on',k===id)});}\nb2.onclick=function(){rate=rate>.5?.35:1.1;this.classList.toggle('on',rate<.5)};\nb3.onclick=function(){ty=0;tp=0;drops.length=0;wet.concat(sc,fp).forEach(function(w){w.clearRect(0,0,W,H)})};\nb4.onclick=function(){tilt=tilt?0:1;this.classList.toggle('on',!!tilt)};\nvar yaw=0,pit=0,ty=0,tp=0,CX=450,CY=330;\nfunction TR(k){var L=LN[k],dx=L.cx-CX,ca=Math.cos(yaw),sa=Math.sin(yaw),z=dx*sa,pz=1/(1+z/1400),cp=Math.cos(pit);return {x:CX+dx*ca*pz,y:CY+(L.cy-CY)*cp*pz+ (-z)*Math.sin(pit)*.3,sx:ca*pz,sy:cp*pz,z:z,ang:-pit*.0};}\nfunction toLocal(k,p){var t=TR(k),L=LN[k];return {x:L.cx+(p.x-t.x)/t.sx,y:L.cy+(p.y-t.y)/t.sy};}\nvar down=false,lp=null;\nfunction pos(e){var r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}\nfunction which(p){for(var k=0;k<2;k++){var q=toLocal(k,p);if(inLens(LN[k],q.x,q.y,4))return k;}return -1;}\nfunction stamp(k,p){var f=fp[k],hy=LN[k].hy,a=hy?.16:.55,rx=30,ry=38,ang=-.35+R(-.15,.15);\n f.save();f.translate(p.x,p.y);f.rotate(ang);\n var g=f.createRadialGradient(0,0,2,0,0,rx*1.3);g.addColorStop(0,'rgba(190,210,255,'+a*.5+')');g.addColorStop(1,'rgba(190,210,255,0)');f.fillStyle=g;f.beginPath();f.ellipse(0,0,rx*1.3,ry*1.3,0,0,7);f.fill();\n f.strokeStyle='rgba(225,236,255,'+a+')';f.lineWidth=1.3;\n for(var i=1;i<=9;i++){var s=i/9;f.beginPath();f.ellipse(0,(1-s)*5,rx*s,ry*s,0,Math.PI*(1.05+.0*i),Math.PI*(1.95-.02*i));if(!hy||Math.random()<.55)f.stroke();f.beginPath();f.ellipse(0,(1-s)*5,rx*s*.96,ry*s*.96,0,Math.PI*(.1+.03*i),Math.PI*(.9-.02*i));if(!hy||Math.random()<.55)f.stroke();}\n f.restore();}\nfunction scratch(k,a,b){var c=sc[k],hy=LN[k].hy,n=hy?1:3;\n for(var i=0;i<n;i++){if(hy&&Math.random()>.35)continue;c.strokeStyle='rgba(235,242,255,'+(hy?R(.12,.25):R(.45,.85))+')';c.lineWidth=hy?.7:R(.9,1.7);c.lineCap='round';c.beginPath();var o=R(-3,3);c.moveTo(a.x+o,a.y+R(-3,3));c.lineTo(b.x+o+R(-2,2),b.y+R(-3,3));c.stroke();}}\ncv.style.touchAction='none';\ncv.addEventListener('pointerdown',function(e){down=true;lp=pos(e);try{cv.setPointerCapture(e.pointerId)}catch(_){}if(mode==='rot'){return;}var k=which(lp);if(k<0)return;\n if(mode==='fp'){stamp(k,toLocal(k,lp));}\n else if(mode==='rain'){for(var i=0;i<7;i++){var q={x:lp.x+R(-16,16),y:lp.y+R(-16,16)};var kk=which(q);if(kk>=0){var ql=toLocal(kk,q);drops.push({l:kk,x:ql.x,y:ql.y,r:R(5,9),v:0,age:0});}}}});\ncv.addEventListener('pointermove',function(e){if(!down)return;var p=pos(e);if(mode==='rot'){if(lp){ty=Math.max(-1.1,Math.min(1.1,ty+(p.x-lp.x)*.006));tp=Math.max(-.7,Math.min(.7,tp-(p.y-lp.y)*.005));}lp=p;return;}var k=which(p);if(k<0||!lp){lp=p;return;}\n if(mode==='scr'){scratch(k,toLocal(k,lp),toLocal(k,p));}else if(mode==='fp'&&Math.hypot(p.x-lp.x,p.y-lp.y)>34){stamp(k,toLocal(k,p));lp=p;return;}\n lp=p;});\nfunction up(){down=false;lp=null;}cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);\nvar TXT={rot:['3B döndür','Camları parmağınızla sürükleyerek çevirin. Yanlardan bakınca camın kenar kalınlığı görünür. Çevirirken yağmur, çizik ve parmak izi camla birlikte döner.'],rain:['Suyu nasıl tutuyor?','Hidrofobik camda su küçük boncuklara dönüşür, çok az tutunur ve hızla kayar. Normal camda damlalar yüzeye yapışır, görüşü bozar. Etki bakıma göre zamanla azalır.'],\n scr:['Çizilme','Parmağınızı camın üstünde sürükleyin. Kaplamasız cam çabuk çizilir. Sert + hidrofobik kaplamalı camda yüzey daha kaygan ve dayanıklıdır, daha az iz kalır. Çizilmez cam yoktur: tozlu bezle silmeyin.'],\n fp:['Parmak izi','Camın üstüne dokunun. Kaplamasız camda yağlı parmak izi belirgin kalır ve geç silinir. Hidrofobik (yağ itici) camda iz azdır ve çabuk kaybolur, temizliği kolaydır.']};\ndocument.getElementById('modes').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;mode=b.dataset.m;[].forEach.call(this.querySelectorAll('button'),function(x){x.classList.toggle('on',x===b)});document.getElementById('it').textContent=TXT[mode][0];document.getElementById('id').textContent=TXT[mode][1];});\nwindow.__sim.setMode=function(m){mode=m};window.__sim.view=function(a,b){ty=a;tp=b;yaw=a;pit=b;};window.__sim.scratch=scratch;window.__sim.stamp=stamp;window.__sim.draw=draw;\nrequestAnimationFrame(loop);\n})();\n<\/script>\n";
+function kapEnter(on){var f=$('kapFr'); if(!f) return; if(on){ if(!f.dataset.ok){ f.srcdoc=KAPDOC; f.dataset.ok='1'; } } else if(f.dataset.ok){ f.srcdoc=''; delete f.dataset.ok; } }
+function showSub(p){ kapEnter(p==='kap'); if(p==='miy') miyEnter(); else { miyReset(); try{ if(window.__anlStop && p!=='anl') window.__anlStop(); if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){} }
   Array.prototype.forEach.call(document.querySelectorAll('#viewCam .cp'),function(s){ s.hidden = s.dataset.p!==p; });
   Array.prototype.forEach.call($('camTabs').querySelectorAll('button'),function(b){ b.setAttribute('aria-pressed',String(b.dataset.p===p)); });
 }
@@ -3509,7 +3547,7 @@ function demo(kind){
 }
 function wave(mk,x0,x1,amp,cls){ var d='',x; for(x=x0;x<=x1;x+=2){ d+=(x===x0?'M':'L')+x+','+(40+Math.sin((x-x0)/5)*amp); } mk('path',{d:d,fill:'none'},cls); }
 (function(){
-  var box=$('kapList');
+  var box=$('kapList'); if(!box) return;
   KAP.forEach(function(k){
     var c=h('article','card');
     var hd=h('div','cardHead'); hd.appendChild(h('strong',null,k.t)); hd.appendChild(h('span','tag',k.s)); c.appendChild(hd);
@@ -5542,6 +5580,195 @@ document.addEventListener('DOMContentLoaded',function(){});
 </script>
 <script>
 (function(){
+var root=document.getElementById('lsRoot'); if(!root) return;
+var sec=root.closest('.cp');
+var W=900,H=640,CX=450,CY=330;
+var LN=[{cx:300,cy:330,r:250},{cx:600,cy:330,r:250}];
+var KINDS=[
+ {id:'hid',t:'Hidrofobik',a:'HİDROFOBİK',b:'NORMAL',def:'rain',
+  modes:[['rain','🌧 Yağmur'],['scr','✏️ Çizilme'],['fp','☝️ Parmak izi'],['rot','🔄 3B']],
+  tx:{rain:['Suyu nasıl tutuyor?','Hidrofobik camda su küçük boncuklara dönüşür, çok az tutunur ve hızla kayar. Normal camda damlalar yüzeye yapışır, görüşü bozar. Etki bakıma göre zamanla azalır.'],
+      scr:['Çizilme','Parmağınızı camın üstünde sürükleyin. Normal cam daha çabuk iz alır. Sert + hidrofobik kaplamalı camda yüzey daha kaygan ve dayanıklıdır. Çizilmez cam yoktur; tozlu bezle silmeyin.'],
+      fp:['Parmak izi','Camın üstüne dokunun. Normal camda yağlı parmak izi belirgin kalır ve geç silinir. Hidrofobik (yağ itici) camda iz azdır ve çabuk kaybolur.'],
+      rot:['3B döndür','Camları sürükleyerek çevirin. Yağmur, çizik ve parmak izi camla birlikte döner.']}},
+ {id:'ar',t:'Anti-reflex',a:'ANTİ-REFLEKS',b:'NORMAL',def:'light',
+  modes:[['light','💡 Işığı taşı'],['rot','🔄 3B']],
+  tx:{light:['Yansıma ve parlama','Işığı parmağınızla taşıyın. Normal camda ışık yüzeyden yansır, göz önünüzde parlak lekeler oluşur. Anti-reflex camda yansıma çok azalır, daha fazla ışık göze ulaşır.'],
+      rot:['3B döndür','Camı çevirdikçe yansıma yer değiştirir. Anti-reflex camda neredeyse görünmez kalır.']}},
+ {id:'fog',t:'Buğu',a:'BUĞU ÖNLEYİCİ',b:'NORMAL',def:'wipe',
+  modes:[['fogin','🥶 İçeri gir'],['wipe','☝️ Parmakla sil'],['rot','🔄 3B']],
+  tx:{fogin:['Soğuktan sıcağa','Soğuk camla sıcak ve nemli ortama girince cam buğulanır. Buğu önleyici kaplama bunu azaltır, ince bir film halinde yayar. Tamamen garanti etmez.'],
+      wipe:['Parmakla sil','Buğulu camı parmağınızla silebilirsiniz. Önce "İçeri gir" düğmesine basın.'],
+      rot:['3B döndür','Camları sürükleyerek çevirin.']}},
+ {id:'drv',t:'Driver',a:'DRIVER',b:'NORMAL',def:'rot',
+  modes:[['car','🚗 Araç yaklaşsın'],['rot','🔄 3B']],
+  tx:{car:['Gece sürüşü','Karşıdan gelen farlar normal camda geniş halelerle ve ışık çizgileriyle dağılır. Sürüş kaplamalı camda parlama azalır, ışık noktaları daha derli toplu görünür. Etki kişiye göre değişir.'],
+      rot:['3B döndür','Camları sürükleyerek çevirin.']}},
+ {id:'trn',t:'Transitions',a:'TRANSITIONS',b:'NORMAL',def:'out',
+  modes:[['out','☀ Dışarı'],['in','🏠 İçeri'],['rot','🔄 3B']],
+  tx:{out:['Güneşte koyulaşır','Fotokromik cam güneşin mor ötesi ışınıyla koyulaşır. Burada süreyi hızlandırdık. Normal camda ise güneş parlaması rahatsız eder.'],
+      in:['İçeride açılır','İçeri girince cam yeniden açılır. Açılması koyulaşmasından biraz daha uzun sürebilir. Araç ön camı UV tuttuğu için araçta az koyulaşır.'],
+      rot:['3B döndür','Camları sürükleyerek çevirin.']}},
+ {id:'blu',t:'Mavi ışık',a:'MAVİ FİLTRE',b:'NORMAL',def:'rot',
+  modes:[['rot','🔄 3B'],['bl0','Ekran: düşük'],['bl1','Orta'],['bl2','Yüksek']],
+  tx:{rot:['Ekran ışığı','Ekranlar mor-mavi bölgeden de ışık yayar. Mavi filtreli cam bu ışığın bir kısmını süzer, görüntü biraz daha sıcak görünebilir. Filtre göz yorgunluğunu kesin gidermez; mola ve doğru numara önemlidir.'],
+      bl0:['Düşük parlaklık','Parlaklık düşükken fark az görünür.'],bl1:['Orta parlaklık','Orta parlaklık.'],bl2:['Yüksek parlaklık','Parlak ekranda mavi ışık daha belirgin. Filtreli camda hafif sıcak ton ve mor-mavi yansıma görülür.']}},
+ {id:'prg',t:'Progresif',a:'GENİŞ KORİDOR',b:'DAR KORİDOR',def:'rot',
+  modes:[['map','🗺 Yan bulanıklık haritası'],['rot','🔄 3B']],
+  tx:{rot:['Koridor genişliği','Üstte uzak, ortada ara, altta yakın görüş bölgesi. Geniş koridorda net alan daha geniş, yanlardaki bulanık bölge daha az. Alışma süresi kişiden kişiye değişir. Örnek simülasyondur; gerçek tasarım camın modeline göre değişir.'],
+      map:['Yan bulanıklık','Renkli bölgeler yanlardaki bulanıklığı gösterir. Dar koridorda yanlar daha dik ve yoğun bulanıktır, bu yüzden başı çevirerek bakmak gerekir.']}}
+];
+var K=KINDS[0],mode='rain';
+// ---------- DOM
+root.innerHTML='<div class="lsT"><div class="lsC" id="lsChips"></div></div>'+
+ '<div class="lsStage"><canvas id="lsCv" width="'+W+'" height="'+H+'"></canvas></div>'+
+ '<div class="lsRow" id="lsModes"></div><div class="lsRow"><button id="lsRst">⟲ Sıfırla</button></div>'+
+ '<div class="lsInfo"><b id="lsIt"></b><span id="lsId"></span></div>';
+var cv=document.getElementById('lsCv'),x=cv.getContext('2d');
+function R(a,b){return a+Math.random()*(b-a);}
+function mk(){var c=document.createElement('canvas');c.width=W;c.height=H;return c.getContext('2d');}
+var wet=[mk(),mk()],sc=[mk(),mk()],fp=[mk(),mk()],fog=[mk(),mk()];
+var drops=[],rate=1.1,tilt=0,acc=0,last=performance.now();
+var yaw=0,pit=0,ty=0,tp=0;
+var lightP={x:.35,y:.3},uvT=1,dark=[0,0],carT=0,blL=1,showMap=false,fogT=0;
+function inL(L,px,py,m){var dx=px-L.cx,dy=py-L.cy,rr=L.r-(m||0);return dx*dx+dy*dy<rr*rr;}
+function TR(k){var L=LN[k],dx=L.cx-CX,ca=Math.cos(yaw),sa=Math.sin(yaw),z=dx*sa,pz=1/(1+z/1400),cp=Math.cos(pit);return {x:CX+dx*ca*pz,y:CY+(L.cy-CY)*cp*pz+(-z)*Math.sin(pit)*.3,sx:ca*pz,sy:cp*pz,z:z};}
+function toLocal(k,p){var t=TR(k),L=LN[k];return {x:L.cx+(p.x-t.x)/t.sx,y:L.cy+(p.y-t.y)/t.sy};}
+function which(p){for(var k=0;k<2;k++){var q=toLocal(k,p);if(inL(LN[k],q.x,q.y,4))return k;}return -1;}
+// ---------- scenes
+function bokeh(g,n,y0,y1,al){for(var i=0;i<n;i++){var bx=Math.random()*W,by=y0+Math.random()*(y1-y0),r=14+Math.random()*34,c=['255,200,120','120,170,255','255,120,140','180,255,200'][i%4];var rg=g.createRadialGradient(bx,by,0,bx,by,r);rg.addColorStop(0,'rgba('+c+','+al+')');rg.addColorStop(1,'rgba('+c+',0)');g.fillStyle=rg;g.beginPath();g.arc(bx,by,r,0,7);g.fill();}}
+var SC={};
+function scene(id){if(SC[id])return SC[id];var c=document.createElement('canvas');c.width=W;c.height=H;var g=c.getContext('2d'),gr;
+ if(id==='hid'||id==='ar'||id==='drv'){gr=g.createRadialGradient(W*.45,H*.4,20,W*.45,H*.5,W*.6);gr.addColorStop(0,'#0c1830');gr.addColorStop(1,'#02050c');g.fillStyle=gr;g.fillRect(0,0,W,H);if(id==='ar')bokeh(g,16,H*.45,H*.9,.5);
+  if(id==='drv'){g.fillStyle='#050912';g.beginPath();g.moveTo(W*.38,H*.52);g.lineTo(W*.62,H*.52);g.lineTo(W*.95,H);g.lineTo(W*.05,H);g.fill();g.strokeStyle='rgba(255,255,255,.25)';g.setLineDash([14,18]);g.lineWidth=3;g.beginPath();g.moveTo(W*.5,H*.52);g.lineTo(W*.5,H);g.stroke();g.setLineDash([]);bokeh(g,10,H*.4,H*.55,.35);}}
+ else if(id==='fog'){gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#4b6a96');gr.addColorStop(1,'#1b2c48');g.fillStyle=gr;g.fillRect(0,0,W,H);bokeh(g,22,H*.3,H*.9,.65);g.fillStyle='rgba(255,255,255,.05)';g.fillRect(0,0,W,H);}
+ else if(id==='trn'){gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#5fb4ff');gr.addColorStop(.6,'#bfe3ff');gr.addColorStop(1,'#e9f6ff');g.fillStyle=gr;g.fillRect(0,0,W,H);
+  var sg=g.createRadialGradient(W*.75,H*.18,10,W*.75,H*.18,160);sg.addColorStop(0,'rgba(255,255,230,1)');sg.addColorStop(.25,'rgba(255,240,180,.8)');sg.addColorStop(1,'rgba(255,240,180,0)');g.fillStyle=sg;g.fillRect(0,0,W,H);
+  g.fillStyle='#5b9a5a';g.beginPath();g.moveTo(0,H*.72);g.quadraticCurveTo(W*.3,H*.55,W*.6,H*.7);g.quadraticCurveTo(W*.85,H*.78,W,H*.66);g.lineTo(W,H);g.lineTo(0,H);g.fill();g.fillStyle='#3f7a47';g.beginPath();g.moveTo(0,H*.85);g.quadraticCurveTo(W*.4,H*.72,W,H*.88);g.lineTo(W,H);g.lineTo(0,H);g.fill();}
+ else if(id==='blu'){g.fillStyle='#04070f';g.fillRect(0,0,W,H);var mg=g.createRadialGradient(W*.5,H*.45,20,W*.5,H*.45,W*.55);mg.addColorStop(0,'rgba(120,170,255,.55)');mg.addColorStop(1,'rgba(120,170,255,0)');g.fillStyle=mg;g.fillRect(0,0,W,H);
+  g.fillStyle='#cfe2ff';g.fillRect(W*.28,H*.25,W*.44,H*.3);g.fillStyle='rgba(60,90,160,.6)';for(var i=0;i<7;i++)g.fillRect(W*.31,H*.29+i*26,W*(.18+(i%3)*.08),8);g.fillStyle='#10192b';g.fillRect(W*.46,H*.55,W*.08,H*.06);}
+ else if(id==='prg'){gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#8ec8ff');gr.addColorStop(.4,'#cfe9ff');gr.addColorStop(1,'#f3ead7');g.fillStyle=gr;g.fillRect(0,0,W,H);
+  g.fillStyle='#4f8a55';g.fillRect(0,H*.3,W,H*.08);g.fillStyle='#e9eef5';g.fillRect(W*.62,H*.12,W*.2,H*.12);g.fillStyle='#143c78';g.font='700 44px Inter,sans-serif';g.textAlign='center';g.fillText('UZAK',W*.72,H*.215);
+  g.fillStyle='#222c3d';g.fillRect(W*.3,H*.42,W*.4,H*.2);g.fillStyle='#9fd0ff';g.fillRect(W*.32,H*.44,W*.36,H*.16);g.fillStyle='#143c78';g.font='700 38px Inter,sans-serif';g.fillText('ARA · EKRAN',W*.5,H*.545);
+  g.fillStyle='#fffdf6';g.fillRect(W*.2,H*.68,W*.6,H*.28);g.fillStyle='#333';for(var j=0;j<5;j++){g.fillRect(W*.24,H*.72+j*30,W*(.5-(j%2)*.08),9);}g.fillStyle='#143c78';g.font='700 34px Inter,sans-serif';g.fillText('YAKIN · KİTAP',W*.5,H*.94);}
+ SC[id]=c;return c;}
+var PR={};
+function prgImg(k){if(PR[k])return PR[k];var L=LN[k],N=2*L.r,s=scene('prg');var sh=document.createElement('canvas');sh.width=N;sh.height=N;var g=sh.getContext('2d');g.drawImage(s,L.cx-L.r,L.cy-L.r,N,N,0,0,N,N);
+ var sm=document.createElement('canvas');sm.width=N/18;sm.height=N/18;var sg=sm.getContext('2d');sg.drawImage(sh,0,0,sm.width,sm.height);
+ var bl=document.createElement('canvas');bl.width=N;bl.height=N;var bg=bl.getContext('2d');bg.imageSmoothingEnabled=true;bg.drawImage(sm,0,0,N,N);
+ // mask
+ var M=100,mc=document.createElement('canvas');mc.width=M;mc.height=M;var mg=mc.getContext('2d'),id=mg.createImageData(M,M),w0=k===0?.30:.14;var ast=document.createElement('canvas');ast.width=M;ast.height=M;var ag=ast.getContext('2d'),ad=ag.createImageData(M,M);
+ for(var j=0;j<M;j++)for(var i=0;i<M;i++){var u=i/(M-1)*2-1,v=j/(M-1)*2-1;var t=Math.max(0,Math.min(1,(v+.1)/.9)),cxv=-.08*t*t*(3-2*t),w=w0*(1+.9*(1-t))*(v>-.1?1:1.4);var cl=Math.exp(-Math.pow((u-cxv)/w,2));cl=Math.max(cl,Math.exp(-(u*u/.85+Math.pow((v+.55)/.3,2))));if(v>.45)cl=Math.max(cl,Math.exp(-(Math.pow(u/ (k===0?.5:.3),2)+Math.pow((v-.7)/.2,2))));
+  var o=(j*M+i)*4;id.data[o]=255;id.data[o+1]=255;id.data[o+2]=255;id.data[o+3]=Math.round((1-cl)*255);
+  var a=Math.pow(1-cl,1.5);var rr=a<.5?[Math.round(a*2*255),Math.round(a*2*255)*0+120,255-Math.round(a*2*255)]:[255,Math.round(255-(a-.5)*2*255),0];ad.data[o]=rr[0];ad.data[o+1]=rr[1];ad.data[o+2]=rr[2];ad.data[o+3]=Math.round(a*150);}
+ mg.putImageData(id,0,0);ag.putImageData(ad,0,0);
+ // blurred masked
+ var bm=document.createElement('canvas');bm.width=N;bm.height=N;var bx=bm.getContext('2d');bx.drawImage(bl,0,0);bx.globalCompositeOperation='destination-in';bx.imageSmoothingEnabled=true;bx.drawImage(mc,0,0,N,N);
+ var out=document.createElement('canvas');out.width=N;out.height=N;var og=out.getContext('2d');og.drawImage(sh,0,0);og.drawImage(bm,0,0);
+ PR[k]={img:out,ast:ast};return PR[k];}
+// ---------- hid logic
+function spawn(i,big){var L=LN[i],a=R(0,6.283),rr=Math.sqrt(Math.random())*(L.r-6);var px=L.cx+Math.cos(a)*rr,py=L.cy-Math.abs(Math.sin(a))*rr*.9-R(0,20);if(!inL(L,px,py,4))return;drops.push({l:i,x:px,y:py,r:big?R(5,10):R(1.6,(i===0?4.2:5.5)),v:0,age:0});}
+function stepHid(dt){acc+=dt*rate*30;while(acc>1){acc--;spawn(Math.random()<.5?0:1,Math.random()<.3);}
+ for(var i=drops.length-1;i>=0;i--){var d=drops[i],L=LN[d.l],hy=d.l===0;d.age+=dt;var crit=hy?2.8:8.2;
+  if(d.r>crit){var m=Math.min(2.2,.5+(d.r-crit)/(hy?2:5));var tg=(hy?300:30)*m*(1+tilt*.8);d.v+=(tg-d.v)*Math.min(1,dt*(hy?8:1.6));}else d.v*=Math.max(0,1-dt*9);
+  var dy=d.v*dt;d.y+=dy;d.x+=Math.sin(d.age*4+d.y*.05)*dt*(hy?3:1.1)*(d.v>5?1:0);
+  if(!hy&&dy>0){var w=wet[d.l];w.strokeStyle='rgba(200,220,255,.055)';w.lineWidth=Math.max(1.4,d.r*.5);w.lineCap='round';w.beginPath();w.moveTo(d.x,d.y-dy);w.lineTo(d.x,d.y);w.stroke();}
+  if(!inL(L,d.x,d.y,0)){if(d.y>L.cy||!inL(L,d.x,d.y,-30))drops.splice(i,1);}}
+ for(var a=0;a<drops.length;a++){var A=drops[a];for(var b=a+1;b<drops.length;b++){var B=drops[b];if(A.l!==B.l)continue;var dx=A.x-B.x,dy2=A.y-B.y,rr=(A.r+B.r)*.9;if(dx*dx+dy2*dy2<rr*rr){var big=A.r>=B.r?A:B,sm=big===A?B:A;big.r=Math.min(A.l===0?6.5:13,Math.cbrt(A.r*A.r*A.r+B.r*B.r*B.r));big.v=Math.max(big.v,sm.v*.6);drops.splice(drops.indexOf(sm),1);if(sm===A)a--;break;}}}
+ if(drops.length>380)drops.splice(0,drops.length-380);
+ fp.forEach(function(f,k){f.globalCompositeOperation='destination-out';f.fillStyle='rgba(0,0,0,'+Math.min(1,dt*(k===0?.35:.03))+')';f.fillRect(0,0,W,H);f.globalCompositeOperation='source-over';});
+ wet.forEach(function(w){w.globalCompositeOperation='destination-out';w.fillStyle='rgba(0,0,0,'+Math.min(1,dt*.03)+')';w.fillRect(0,0,W,H);w.globalCompositeOperation='source-over';});}
+function drop(d){var r=d.r,hy=d.l===0;x.save();x.translate(d.x,d.y);if(hy)x.scale(1,1.05);else x.scale(1.2,1);
+ var g=x.createRadialGradient(r*.1,r*.15,r*.1,0,0,r);g.addColorStop(0,'rgba(2,6,16,.9)');g.addColorStop(.6,'rgba(20,32,60,.75)');g.addColorStop(.88,'rgba(150,180,235,.75)');g.addColorStop(1,'rgba(245,250,255,.95)');
+ x.fillStyle=g;x.beginPath();x.arc(0,0,r,0,7);x.fill();x.fillStyle='rgba(255,255,255,.95)';x.beginPath();x.arc(-r*.35,-r*.4,Math.max(.7,r*.2),0,7);x.fill();x.fillStyle='rgba(180,205,255,.55)';x.beginPath();x.ellipse(r*.2,r*.55,r*.45,r*.16,0,0,7);x.fill();x.restore();}
+function stamp(k,p){var f=fp[k],hy=k===0,a=hy?.16:.55,rx=30,ry=38;f.save();f.translate(p.x,p.y);f.rotate(-.35+R(-.15,.15));
+ var g=f.createRadialGradient(0,0,2,0,0,rx*1.3);g.addColorStop(0,'rgba(190,210,255,'+a*.5+')');g.addColorStop(1,'rgba(190,210,255,0)');f.fillStyle=g;f.beginPath();f.ellipse(0,0,rx*1.3,ry*1.3,0,0,7);f.fill();f.strokeStyle='rgba(225,236,255,'+a+')';f.lineWidth=1.3;
+ for(var i=1;i<=9;i++){var s=i/9;f.beginPath();f.ellipse(0,(1-s)*5,rx*s,ry*s,0,Math.PI*1.05,Math.PI*(1.95-.02*i));if(!hy||Math.random()<.55)f.stroke();f.beginPath();f.ellipse(0,(1-s)*5,rx*s*.96,ry*s*.96,0,Math.PI*(.1+.03*i),Math.PI*(.9-.02*i));if(!hy||Math.random()<.55)f.stroke();}f.restore();}
+function scratch(k,a,b){var c=sc[k],hy=k===0,n=hy?1:3;for(var i=0;i<n;i++){if(hy&&Math.random()>.35)continue;c.strokeStyle='rgba(235,242,255,'+(hy?R(.12,.25):R(.45,.85))+')';c.lineWidth=hy?.7:R(.9,1.7);c.lineCap='round';c.beginPath();var o=R(-3,3);c.moveTo(a.x+o,a.y+R(-3,3));c.lineTo(b.x+o+R(-2,2),b.y+R(-3,3));c.stroke();}}
+// ---------- fog
+function fogAdd(k,amt){var f=fog[k],L=LN[k];f.fillStyle='rgba(222,234,248,'+(amt*.32)+')';f.beginPath();f.arc(L.cx,L.cy,L.r,0,7);f.fill();for(var i=0;i<140;i++){var a=R(0,6.283),rr=Math.sqrt(Math.random())*L.r,px=L.cx+Math.cos(a)*rr,py=L.cy+Math.sin(a)*rr,r=R(18,46);var g=f.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,'rgba(228,238,250,'+(amt*.35)+')');g.addColorStop(1,'rgba(228,238,250,0)');f.fillStyle=g;f.beginPath();f.arc(px,py,r,0,7);f.fill();}}
+function wipe(k,p){var f=fog[k];f.save();f.globalCompositeOperation='destination-out';var g=f.createRadialGradient(p.x,p.y,6,p.x,p.y,42);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(1,'rgba(0,0,0,0)');f.fillStyle=g;f.beginPath();f.arc(p.x,p.y,42,0,7);f.fill();f.restore();}
+// ---------- step
+function step(dt){
+ if(K.id==='hid')stepHid(dt);
+ if(K.id==='fog'){[0,1].forEach(function(k){var f=fog[k];f.globalCompositeOperation='destination-out';f.fillStyle='rgba(0,0,0,'+Math.min(1,dt*(k===0?.9:.07))+')';f.fillRect(0,0,W,H);f.globalCompositeOperation='source-over';});}
+ if(K.id==='trn'){var tg=uvT;[0].forEach(function(k){var tau=tg>dark[0]?2.2:6;dark[0]+=(tg-dark[0])*Math.min(1,dt/tau*1.6);});dark[1]=0;}
+ if(K.id==='drv'){carT+=dt*.22;if(carT>1.15)carT=0;}
+}
+// ---------- draw
+function lensRim(L){x.save();x.beginPath();x.arc(L.cx,L.cy,L.r,0,7);x.clip();
+ var cg=x.createLinearGradient(L.cx+L.r*.35,0,L.cx+L.r,0);cg.addColorStop(0,'rgba(190,205,255,0)');cg.addColorStop(.35,'rgba(200,215,255,.5)');cg.addColorStop(1,'rgba(235,240,255,.85)');
+ x.fillStyle=cg;x.beginPath();x.arc(L.cx,L.cy,L.r,0,7);x.arc(L.cx-L.r*.16,L.cy+4,L.r*.98,0,7,true);x.fill('evenodd');
+ var tg=x.createLinearGradient(L.cx-L.r,L.cy-L.r,L.cx,L.cy);tg.addColorStop(0,'rgba(255,255,255,.12)');tg.addColorStop(.5,'rgba(255,255,255,0)');x.fillStyle=tg;x.fillRect(L.cx-L.r,L.cy-L.r,L.r*2,L.r*2);x.restore();
+ x.strokeStyle='rgba(235,242,255,.85)';x.lineWidth=2.2;x.beginPath();x.arc(L.cx,L.cy,L.r,0,7);x.stroke();x.strokeStyle='rgba(120,150,230,.35)';x.lineWidth=6;x.beginPath();x.arc(L.cx,L.cy,L.r+3,0,7);x.stroke();}
+function pill(L,txt,col){x.save();x.font='700 26px Inter,sans-serif';var w=x.measureText(txt).width+34;x.fillStyle='rgba(8,14,28,.85)';x.strokeStyle=col;x.lineWidth=1.5;x.beginPath();x.roundRect?x.roundRect(L.cx-w/2,L.cy-L.r-46,w,38,19):x.rect(L.cx-w/2,L.cy-L.r-46,w,38);x.fill();x.stroke();x.fillStyle=col;x.textAlign='center';x.textBaseline='middle';x.fillText(txt,L.cx,L.cy-L.r-27);x.restore();}
+function glow(px,py,r,a,col){var g=x.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,'rgba('+col+','+a+')');g.addColorStop(1,'rgba('+col+',0)');x.fillStyle=g;x.beginPath();x.arc(px,py,r,0,7);x.fill();}
+function inner(k){var L=LN[k],sp=k===0,id=K.id;
+ if(id==='prg'){var p=prgImg(k);x.drawImage(p.img,L.cx-L.r,L.cy-L.r);if(mode==='map')x.drawImage(p.ast,L.cx-L.r,L.cy-L.r,2*L.r,2*L.r);return;}
+ x.drawImage(scene(id),0,0);
+ if(id==='hid'){x.drawImage(wet[k].canvas,0,0);drops.forEach(function(d){if(d.l===k)drop(d);});x.drawImage(fp[k].canvas,0,0);x.drawImage(sc[k].canvas,0,0);}
+ else if(id==='ar'){var lx=L.cx+(lightP.x-.5)*L.r*1.5-yaw*L.r*.9,ly=L.cy+(lightP.y-.5)*L.r*1.5-pit*L.r*.9;
+  if(!sp){x.fillStyle='rgba(185,205,240,.09)';x.fillRect(L.cx-L.r,L.cy-L.r,2*L.r,2*L.r);glow(lx,ly,L.r*.55,.7,'225,238,255');glow(lx+L.r*.28,ly+L.r*.3,L.r*.28,.45,'255,235,200');x.fillStyle='rgba(235,243,255,.28)';x.save();x.translate(lx,ly);x.rotate(-.5);x.fillRect(-L.r*.9,-9,L.r*1.8,18);x.restore();glow(L.cx-(lx-L.cx)*.6,L.cy-(ly-L.cy)*.6,L.r*.35,.3,'210,225,255');}
+  else{glow(lx,ly,L.r*.2,.1,'120,255,180');glow(lx,ly,L.r*.12,.08,'200,120,255');}}
+ else if(id==='fog'){var fc=fog[k].canvas;x.drawImage(fc,0,0);x.globalAlpha=.6;x.drawImage(fc,0,0);x.globalAlpha=1;}
+ else if(id==='drv'){var t=Math.min(1,carT),cr=6+t*20,y0=H*.5+t*30;[[W*.44-t*70,y0],[W*.56+t*70,y0]].forEach(function(c){
+   if(sp){glow(c[0],c[1],cr*2.2,.35,'255,235,190');glow(c[0],c[1],cr*.9,1,'255,255,245');}
+   else{glow(c[0],c[1],cr*6,.5,'255,230,170');glow(c[0],c[1],cr*2.6,.8,'255,245,220');glow(c[0],c[1],cr*.9,1,'255,255,255');x.save();x.translate(c[0],c[1]);x.strokeStyle='rgba(255,240,200,.45)';x.lineWidth=2;for(var a=0;a<6;a++){x.rotate(Math.PI/6*(a+.5));x.beginPath();x.moveTo(-cr*7,0);x.lineTo(cr*7,0);x.stroke();}x.restore();}
+   var rg=x.createLinearGradient(0,c[1],0,H);rg.addColorStop(0,'rgba(255,230,170,'+(sp?.18:.45)+')');rg.addColorStop(1,'rgba(255,230,170,0)');x.fillStyle=rg;x.fillRect(c[0]-cr*(sp?.4:.9),c[1],cr*(sp?.8:1.8),(H-c[1])*(sp?.5:1));});}
+ else if(id==='trn'){var d=dark[k];if(sp){x.fillStyle='rgba(58,40,28,'+(d*.78)+')';x.fillRect(L.cx-L.r,L.cy-L.r,2*L.r,2*L.r);}else{glow(W*.75,H*.18,L.r*.9,uvT*.55,'255,255,235');x.fillStyle='rgba(255,255,255,'+(uvT*.18)+')';x.fillRect(L.cx-L.r,L.cy-L.r,2*L.r,2*L.r);}}
+ else if(id==='blu'){var b=[.35,.7,1][blL];if(!sp){x.fillStyle='rgba(120,170,255,'+(.16*b)+')';x.fillRect(L.cx-L.r,L.cy-L.r,2*L.r,2*L.r);glow(W*.5,H*.4,L.r*1.1,.25*b,'150,190,255');}
+  else{x.fillStyle='rgba(255,196,110,'+(.16*b+.05)+')';x.fillRect(L.cx-L.r,L.cy-L.r,2*L.r,2*L.r);var sg=x.createLinearGradient(L.cx-L.r*.3,L.cy-L.r,L.cx+L.r*.5,L.cy+L.r*.3);sg.addColorStop(0,'rgba(150,110,255,0)');sg.addColorStop(.5,'rgba(150,110,255,'+(.4*b)+')');sg.addColorStop(1,'rgba(150,110,255,0)');x.fillStyle=sg;x.fillRect(L.cx-L.r,L.cy-L.r,2*L.r,2*L.r);}}
+}
+function draw(){
+ var bgc=x.createRadialGradient(W*.45,H*.95,10,W*.45,H*.95,W*.6);bgc.addColorStop(0,'rgba(60,110,200,.35)');bgc.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle='#010207';x.fillRect(0,0,W,H);x.fillStyle=bgc;x.fillRect(0,0,W,H);
+ [0,1].sort(function(a,b){return TR(b).z-TR(a).z;}).forEach(function(k){var L=LN[k],t=TR(k);x.save();x.translate(t.x,t.y);x.scale(t.sx,t.sy);x.translate(-L.cx,-L.cy);
+  var th=Math.abs(Math.sin(yaw))*26;if(th>1){for(var q=th;q>0;q-=1.5){x.fillStyle='rgba('+(Math.round(150+q*3))+','+(Math.round(175+q*2))+',255,.5)';x.beginPath();x.arc(L.cx+Math.sign(yaw||1)*q/Math.max(.2,Math.abs(t.sx)),L.cy,L.r,0,7);x.fill();}}
+  x.save();x.beginPath();x.arc(L.cx,L.cy,L.r,0,7);x.clip();inner(k);x.restore();
+  lensRim(L);var names=k===0?K.a:K.b;pill(L,names,k===0?'#7fe3a8':'#ffd27a');x.restore();});}
+// ---------- UI
+var chipsEl=document.getElementById('lsChips'),modesEl=document.getElementById('lsModes');
+KINDS.forEach(function(kk){var b=document.createElement('button');b.textContent=kk.t;b.dataset.k=kk.id;chipsEl.appendChild(b);});
+function setInfo(){var t=K.tx[mode]||K.tx[K.modes[0][0]];document.getElementById('lsIt').textContent=t[0];document.getElementById('lsId').textContent=t[1];}
+function buildModes(){modesEl.innerHTML='';K.modes.forEach(function(m){var b=document.createElement('button');b.textContent=m[1];b.dataset.m=m[0];modesEl.appendChild(b);});mark();}
+function mark(){[].forEach.call(modesEl.querySelectorAll('button'),function(b){b.classList.toggle('on',b.dataset.m===mode);});[].forEach.call(chipsEl.querySelectorAll('button'),function(b){b.classList.toggle('on',b.dataset.k===K.id);});}
+function reset(){drops.length=0;[wet,sc,fp,fog].forEach(function(a){a.forEach(function(c){c.clearRect(0,0,W,H);});});ty=tp=0;carT=0;dark=[0,0];if(K.id==='fog'){fogAdd(0,.5);fogAdd(1,1.2);}}
+function pick(id){K=KINDS.filter(function(k){return k.id===id;})[0];mode=K.def;reset();buildModes();setInfo();if(id==='trn'){uvT=1;}if(id==='blu'){blL=1;}if(id==='fog'){fogT=0;}}
+chipsEl.addEventListener('click',function(e){var b=e.target.closest('button');if(b)pick(b.dataset.k);});
+modesEl.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var m=b.dataset.m;
+ if(m==='fogin'){fogAdd(0,.5);fogAdd(1,1.2);mode='fogin';}
+ else if(m==='car'){carT=0;mode='car';}
+ else if(m==='out'){uvT=1;mode='out';}else if(m==='in'){uvT=0;mode='in';}
+ else if(m==='bl0'){blL=0;mode='bl0';}else if(m==='bl1'){blL=1;mode='bl1';}else if(m==='bl2'){blL=2;mode='bl2';}
+ else mode=m;
+ mark();setInfo();});
+document.getElementById('lsRst').onclick=reset;
+var down=false,lp=null;cv.style.touchAction='none';
+function pos(e){var r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
+function rotOn(){return mode==='rot'||(['hid'].indexOf(K.id)<0&&['light','wipe'].indexOf(mode)<0);}
+cv.addEventListener('pointerdown',function(e){down=true;lp=pos(e);try{cv.setPointerCapture(e.pointerId);}catch(_){}
+ if(K.id==='ar'&&mode==='light'){var k=which(lp);if(k>=0){var q=toLocal(k,lp),L=LN[k];lightP.x=(q.x-L.cx)/(L.r*1.5)+.5;lightP.y=(q.y-L.cy)/(L.r*1.5)+.5;}return;}
+ if(K.id==='hid'&&mode!=='rot'){var k2=which(lp);if(k2<0)return;if(mode==='fp')stamp(k2,toLocal(k2,lp));else if(mode==='rain'){for(var i=0;i<7;i++){var q2={x:lp.x+R(-16,16),y:lp.y+R(-16,16)},kk=which(q2);if(kk>=0){var ql=toLocal(kk,q2);drops.push({l:kk,x:ql.x,y:ql.y,r:R(5,9),v:0,age:0});}}}}
+ if(K.id==='fog'&&mode==='wipe'){var k3=which(lp);if(k3>=0)wipe(k3,toLocal(k3,lp));}});
+cv.addEventListener('pointermove',function(e){if(!down)return;var p=pos(e);
+ if(K.id==='ar'&&mode==='light'){var k=which(p);if(k>=0){var q=toLocal(k,p),L=LN[k];lightP.x=Math.max(0,Math.min(1,(q.x-L.cx)/(L.r*1.5)+.5));lightP.y=Math.max(0,Math.min(1,(q.y-L.cy)/(L.r*1.5)+.5));}lp=p;return;}
+ if(rotOn()){if(lp){ty=Math.max(-1.1,Math.min(1.1,ty+(p.x-lp.x)*.006));tp=Math.max(-.7,Math.min(.7,tp-(p.y-lp.y)*.005));}lp=p;return;}
+ var k=which(p);if(k<0||!lp){lp=p;return;}
+ if(K.id==='hid'&&mode==='scr')scratch(k,toLocal(k,lp),toLocal(k,p));
+ else if(K.id==='hid'&&mode==='fp'&&Math.hypot(p.x-lp.x,p.y-lp.y)>34){stamp(k,toLocal(k,p));lp=p;return;}
+ else if(K.id==='fog'&&mode==='wipe')wipe(k,toLocal(k,p));
+ lp=p;});
+function up(){down=false;lp=null;}cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+function loop(n){var dt=Math.min(.05,(n-last)/1000);last=n;
+ if(sec&&!sec.hidden&&!document.hidden){yaw+=(ty-yaw)*Math.min(1,dt*10);pit+=(tp-pit)*Math.min(1,dt*10);step(dt);draw();}
+ requestAnimationFrame(loop);}
+window.__ls={pick:pick,step:function(s){for(var i=0;i<s*60;i++)step(1/60);draw();},view:function(a,b){ty=a;tp=b;yaw=a;pit=b;},mode:function(m){mode=m;mark();setInfo();},draw:draw,uv:function(v){uvT=v;},fogin:function(){fogAdd(0,.5);fogAdd(1,1.2);}};
+pick('hid');
+requestAnimationFrame(loop);
+})();
+
+</script>
+<script>
+(function(){
 'use strict';
 function $(id){ return document.getElementById(id); }
 function svgEl(t,a){ var e=document.createElementNS('http://www.w3.org/2000/svg',t); for(var k in a) e.setAttribute(k,a[k]); return e; }
@@ -5721,7 +5948,7 @@ layout();
 
 <script>if('serviceWorker' in navigator){ window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); }); }</script>
 <script>(function(){
-var C={fb:'aysima-oneri-d18ef68327d75292',build:68,enforce:true,trialDays:20,pub:{"kty":"EC","x":"rKFAJSAU7GM1rNDR36q3iwrCYC2EY8MMw7KPKcOOJug","y":"4MnAbBM54tmbFMpAPdsrDgUQKud78jNfllio9DWTyXk","crv":"P-256"},vurl:'version.json'};
+var C={fb:'aysima-oneri-d18ef68327d75292',build:69,enforce:true,trialDays:20,pub:{"kty":"EC","x":"rKFAJSAU7GM1rNDR36q3iwrCYC2EY8MMw7KPKcOOJug","y":"4MnAbBM54tmbFMpAPdsrDgUQKud78jNfllio9DWTyXk","crv":"P-256"},vurl:'version.json'};
 var mem={};
 function g(k){try{return localStorage.getItem(k)}catch(e){return mem[k]||null}}
 function s(k,v){try{localStorage.setItem(k,v)}catch(e){mem[k]=v}}
