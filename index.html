@@ -363,6 +363,7 @@ select{font:500 15px var(--font);min-height:44px;padding:0 8px;border:1px solid 
 #wlc .rs em{font-style:normal;color:#7ea3ff;font-weight:600;font-size:13px}
 #wlc .ad{text-align:center;opacity:.5;font-size:12px;margin-top:18px}
 #homeBtn{font:inherit}
+#mainTabs [data-v="cam"],#mainTabs [data-v="live"]{display:none!important}
 #dftBanner{background:#111c2e!important;border:1px solid #20304a!important;color:#eaf0f8!important;border-radius:16px!important}
 #dftBanner small{color:#9fb0cc!important}
 #dftBanner .dfh{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -436,7 +437,7 @@ window.__home={open:open,close:close};
 <div class="app">
   <header class="top">
     <h1>PD ve Yükseklik Ölçer</h1>
-    <span class="sub">Göz bebekleri arası mesafe, monoküler PD, çerçeve yüksekliği · v73</span>
+    <span class="sub">Göz bebekleri arası mesafe, monoküler PD, çerçeve yüksekliği · v74</span>
   </header>
 
   <div id="dftBanner" hidden></div>
@@ -6047,7 +6048,7 @@ layout();
 
 <script>if('serviceWorker' in navigator){ window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); }); }</script>
 <script>(function(){
-var C={fb:'aysima-oneri-d18ef68327d75292',build:73,enforce:true,trialDays:20,pub:{"kty":"EC","x":"rKFAJSAU7GM1rNDR36q3iwrCYC2EY8MMw7KPKcOOJug","y":"4MnAbBM54tmbFMpAPdsrDgUQKud78jNfllio9DWTyXk","crv":"P-256"},vurl:'version.json'};
+var C={fb:'aysima-oneri-d18ef68327d75292',build:74,enforce:true,trialDays:20,pub:{"kty":"EC","x":"rKFAJSAU7GM1rNDR36q3iwrCYC2EY8MMw7KPKcOOJug","y":"4MnAbBM54tmbFMpAPdsrDgUQKud78jNfllio9DWTyXk","crv":"P-256"},vurl:'version.json'};
 var mem={};
 function g(k){try{return localStorage.getItem(k)}catch(e){return mem[k]||null}}
 function s(k,v){try{localStorage.setItem(k,v)}catch(e){mem[k]=v}}
